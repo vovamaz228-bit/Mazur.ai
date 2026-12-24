@@ -2,6 +2,7 @@
   "name": "Mazur.ai",
   "short_name": "Mazur.ai",
   "start_url": "/Mazur.ai/",
+  "scope": "/Mazur.ai/",
   "display": "standalone",
   "background_color": "#212121",
   "theme_color": "#212121",
