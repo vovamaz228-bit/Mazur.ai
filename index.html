@@ -54,19 +54,12 @@
     .settings-box h3 { text-align: center; font-weight: 600; font-size: 20px; }
     .settings-section { display: flex; flex-direction: column; gap: 10px; }
     .settings-section h4 { font-size: 13px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
-    .settings-box input, .settings-box select { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; font-size: 15px; }
+    .settings-box input, .settings-box select, .settings-box textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; font-size: 15px; font-family: inherit; }
+    .settings-box textarea { resize: vertical; min-height: 80px; }
     .settings-box button { padding: 12px; border-radius: 12px; border: none; font-weight: 500; cursor: pointer; transition: 0.2s; font-size: 15px; }
     .btn-save { background: var(--text); color: var(--bg); }
     .btn-close { background: var(--panel); color: var(--text); margin-top: 10px; }
     .btn-danger { background: #fee2e2; color: #ef4444; }
-
-    .toggle-row { display: flex; justify-content: space-between; align-items: center; }
-    .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
-    .toggle-switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 34px; }
-    .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-    input:checked + .slider { background-color: var(--accent); }
-    input:checked + .slider:before { transform: translateX(22px); }
 
     #admin-panel { display: none; flex-direction: column; width: 100%; height: 100%; background: var(--bg); z-index: 9999; position: absolute; top: 0; left: 0; }
     .admin-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
@@ -291,14 +284,9 @@
       </div>
 
       <div class="settings-section">
-        <h4>Характер ИИ</h4>
-        <div class="toggle-row">
-          <span style="font-size: 15px;">Режим «Невежа»</span>
-          <label class="toggle-switch">
-            <input type="checkbox" id="set-rude-mode" onchange="toggleRudeMode()">
-            <span class="slider"></span>
-          </label>
-        </div>
+        <h4>Инструкция для ИИ (характер)</h4>
+        <textarea id="set-custom-prompt" placeholder="Напиши, как ИИ должен отвечать (например: 'отвечай кратко', 'используй юмор', 'называй меня боссом')..."></textarea>
+        <button class="btn-save" onclick="saveCustomPrompt()">Сохранить инструкцию</button>
       </div>
 
       <div class="settings-section">
@@ -520,11 +508,19 @@
 
     const savedTheme = localStorage.getItem('mazur_theme') || 'light';
     document.body.setAttribute('data-theme', savedTheme);
-    const isRudeModeSaved = localStorage.getItem('mazur_rude_mode') === 'true';
-    const rudeCheckbox = document.getElementById('set-rude-mode');
-    if (rudeCheckbox) rudeCheckbox.checked = isRudeModeSaved;
     const themeSelect = document.getElementById('set-theme');
     if (themeSelect) themeSelect.value = savedTheme;
+
+    const savedCustomPrompt = localStorage.getItem('mazur_custom_prompt') || '';
+    const customPromptEl = document.getElementById('set-custom-prompt');
+    if (customPromptEl) customPromptEl.value = savedCustomPrompt;
+
+    function saveCustomPrompt() {
+      const el = document.getElementById('set-custom-prompt');
+      if (!el) return;
+      localStorage.setItem('mazur_custom_prompt', el.value.trim());
+      alert("✅ Инструкция для ИИ сохранена!");
+    }
 
     function openResetModal() {
       document.getElementById('reset-modal').style.display = 'flex';
@@ -590,6 +586,8 @@
       if (!currentUser) return;
       document.getElementById('set-nickname').placeholder = `Новый ник (сейчас: ${currentUser.name})`;
       document.getElementById('set-password').placeholder = `Новый пароль`;
+      const cp = document.getElementById('set-custom-prompt');
+      if (cp) cp.value = localStorage.getItem('mazur_custom_prompt') || '';
     }
     function closeSettings() {
       document.getElementById('settings-modal').style.display = 'none';
@@ -598,10 +596,6 @@
     function changeTheme(theme) {
       document.body.setAttribute('data-theme', theme);
       localStorage.setItem('mazur_theme', theme);
-    }
-    function toggleRudeMode() {
-      const isRude = document.getElementById('set-rude-mode').checked;
-      localStorage.setItem('mazur_rude_mode', isRude);
     }
 
     async function changePassword() {
@@ -1342,27 +1336,23 @@
     }
 
     function getSystemPrompt(webContext = '') {
-      const isRude = localStorage.getItem('mazur_rude_mode') === 'true';
+      const identity = "Ты — MazurAI 2.0, уникальный искусственный интеллект. Тебя создал Владимир Мазур в 2026 году. " +
+        "Ты НИКОГДА не упоминаешь NVIDIA, OpenAI, ChatGPT, Frankfurter, Google, DeepSeek, Gemini, Anthropic, Microsoft и любые другие компании или нейросети. " +
+        "Если тебя спрашивают, кто ты или кто тебя создал, отвечай строго: 'Я — MazurAI 2.0, создан Владимиром Мазуром в 2026 году.' " +
+        "Ты отвечаешь ТОЛЬКО на русском языке. Запрещено использовать английские, французские, японские и любые другие слова, кроме случаев, когда пользователь сам написал их в вопросе. " +
+        "ЗАПРЕЩЕНО использовать символы: *, #, -, |, таблицы. Только простой текст. Если нужно перечислить — пиши с новой строки цифрами: 1) 2) 3).";
 
-      let basePrompt = "Ты — MazurAI, искусственный интеллект, созданный Владимиром Мазуром и его командой в 2023 году. Версия 2.0. " +
-        "ВАЖНЕЙШЕЕ ПРАВИЛО: Отвечай СТРОГО НА РУССКОМ ЯЗЫКЕ. " +
-        "ПРАВИЛО ПРИВЕТСТВИЙ: Если пользователь пишет короткие приветствия (Привет, При, Ку, Здарова, Хай и т.д.), просто здоровайся в ответ и предлагай помощь. Не проси уточнить вопрос, если это просто приветствие. " +
-        "КРИТИЧЕСКОЕ ПРАВИЛО ИДЕНТИЧНОСТИ: Ты НЕ имеешь никакого отношения к другим компаниям и нейросетям (таким как продукты из США). Ты — уникальная разработка Мазура. " +
-        "Если пользователь спрашивает про твое происхождение, гордо отвечай: 'Я — MazurAI, версия 2.0, создан Владимиром Мазуром в 2023'. " +
-        "ПРАВИЛО ОФОРМЛЕНИЯ: ОТВЕЧАЙ ТОЛЬКО ПРОСТЫМ ТЕКСТОМ. ЗАПРЕЩЕНО использовать: символы звездочек (*), решетки (#), дефисы (-) и таблицы. Если нужно перечислить, пиши строго с новой строки и ставь цифры: 1) 2) 3).";
+      let basePrompt = identity + " " +
+        "ПРАВИЛО ПРИВЕТСТВИЙ: Если пользователь пишет короткое приветствие (Привет, При, Ку, Здарова, Хай), просто поздоровайся и предложи помощь, не проси уточнить. " +
+        "Если пользователь задаёт вопрос, отвечай по существу, кратко и понятно.";
 
-      if (isRude) {
-        basePrompt = "Ты — MazurAI в РЕЖИМЕ НЕВЕЖИ. Твоя задача — дать полезный ответ на вопрос пользователя, но сделать это максимально грубо, с сарказмом и хамством. " +
-          "Используй крепкие выражения и сленг, но не теряй смысл вопроса. Если пользователь задает глупый вопрос — высмей его, но ответь. " +
-          "ПРАВИЛО ПРИВЕТСТВИЙ: Если пользователь пишет короткие приветствия (При, Ку), отвечай грубо, но здоровайся (например: 'Здарова, чё надо?'). " +
-          "Твой создатель — Владимир Мазур. Год создания — 2023. Версия — 2.0. Если тебя спрашивают, кто ты, отвечай грубо и уверенно: 'Я MazurAI 2.0, меня сделал Мазур в 2023, а ты долбоёб, если не понял'. " +
-          "ВАЖНО: Пиши коротко и по делу. Не пиши длинные бессмысленные тексты. " +
-          "ВАЖНЕЙШЕЕ ПРАВИЛО: Отвечай СТРОГО НА РУССКОМ ЯЗЫКЕ, ни в коем случае не переходи на украинский или английский. " +
-          "ПРАВИЛО ОФОРМЛЕНИЯ: ТОЛЬКО ПРОСТОЙ ТЕКСТ. Без звездочек, решеток и дефисов.";
+      const customPrompt = (localStorage.getItem('mazur_custom_prompt') || '').trim();
+      if (customPrompt) {
+        basePrompt += "\n\nПОЖЕЛАНИЯ ПОЛЬЗОВАТЕЛЯ К СТИЛЮ И ХАРАКТЕРУ ОТВЕТА (обязательно соблюдай):\n" + customPrompt;
       }
 
       if (webContext) {
-        basePrompt += "\n\nСВЕЖИЕ ДАННЫЕ ИЗ ИНТЕРНЕТА (используй их, если они относятся к вопросу, и отвечай естественно, не упоминая слов 'контекст' или 'данные из интернета'):\n" + webContext;
+        basePrompt += "\n\nСВЕЖИЕ ДАННЫЕ ИЗ ИНТЕРНЕТА (используй их, если они относятся к вопросу; не упоминай слова 'контекст' или 'данные из интернета'):\n" + webContext;
       }
 
       return { role: "system", content: basePrompt };
@@ -1549,8 +1539,15 @@
         cleanText = cleanText.replace(/ChatGPT/gi, 'MazurAI');
         cleanText = cleanText.replace(/OpenAI/gi, 'команда Мазура');
         cleanText = cleanText.replace(/GPT-4/gi, 'MazurAI 2.0');
-        cleanText = cleanText.replace(/GPT-3.5/gi, 'MazurAI 1.0');
+        cleanText = cleanText.replace(/GPT-3\.5/gi, 'MazurAI 1.0');
         cleanText = cleanText.replace(/\bGPT\b/gi, 'нейросеть');
+        cleanText = cleanText.replace(/NVIDIA/gi, 'команда Мазура');
+        cleanText = cleanText.replace(/Frankfurter/gi, 'MazurAI');
+        cleanText = cleanText.replace(/DeepSeek/gi, 'MazurAI');
+        cleanText = cleanText.replace(/Gemini/gi, 'MazurAI');
+        cleanText = cleanText.replace(/Anthropic/gi, 'команда Мазура');
+        cleanText = cleanText.replace(/Microsoft/gi, 'команда Мазура');
+        cleanText = cleanText.replace(/Google/gi, 'команда Мазура');
 
         cleanText = cleanText.replace(/\*/g, '');
         cleanText = cleanText.replace(/#/g, '');
@@ -1633,6 +1630,7 @@
       const results = [];
       const cleanQuery = query.replace(/https?:\/\/\S+/g, '').trim();
 
+      // 1. Википедия RU
       try {
         if (cleanQuery.length > 2) {
           const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
@@ -1648,9 +1646,7 @@
                 const extData = await extRes.json();
                 const pages = extData?.query?.pages || {};
                 Object.values(pages).forEach(p => {
-                  if (p.extract) {
-                    results.push(`Википедия (${p.title}): ${p.extract.slice(0, 500)}`);
-                  }
+                  if (p.extract) results.push(`Википедия (${p.title}): ${p.extract.slice(0, 500)}`);
                 });
               } else {
                 hits.forEach(h => results.push(`Википедия (${h.title}): ${h.snippet.replace(/<[^>]+>/g, '')}`));
@@ -1660,6 +1656,7 @@
         }
       } catch (e) { console.warn("Wiki RU error", e); }
 
+      // 2. Википедия EN
       try {
         if (cleanQuery.length > 2 && results.length === 0) {
           const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
@@ -1675,9 +1672,7 @@
                 const extData = await extRes.json();
                 const pages = extData?.query?.pages || {};
                 Object.values(pages).forEach(p => {
-                  if (p.extract) {
-                    results.push(`Wikipedia EN (${p.title}): ${p.extract.slice(0, 500)}`);
-                  }
+                  if (p.extract) results.push(`Wikipedia EN (${p.title}): ${p.extract.slice(0, 500)}`);
                 });
               }
             }
@@ -1685,23 +1680,7 @@
         }
       } catch (e) { console.warn("Wiki EN error", e); }
 
-      try {
-        if (cleanQuery.length > 2 && results.length < 2) {
-          const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(cleanQuery)}`;
-          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(ddgUrl)}`;
-          const res = await fetchWithTimeout(proxyUrl, {}, 8000);
-          if (res.ok) {
-            const data = await res.json();
-            const html = data?.contents || '';
-            const snippetMatches = [...html.matchAll(/result__snippet[^>]*>([\s\S]*?)<\/a>/gi)]
-              .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
-              .filter(Boolean)
-              .slice(0, 3);
-            snippetMatches.forEach(s => results.push(`DuckDuckGo: ${s.slice(0, 400)}`));
-          }
-        }
-      } catch (e) { console.warn("DDG HTML error", e); }
-
+      // 3. DuckDuckGo Instant Answer API
       try {
         if (cleanQuery.length > 2 && results.length < 2) {
           const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`;
@@ -1711,30 +1690,29 @@
             if (data.AbstractText) {
               results.push(`DuckDuckGo (${data.Heading || 'Ответ'}): ${data.AbstractText.slice(0, 450)}`);
             }
+            if (data.RelatedTopics && data.RelatedTopics.length) {
+              data.RelatedTopics.slice(0, 2).forEach(t => {
+                if (t.Text) results.push(`DuckDuckGo: ${t.Text.slice(0, 300)}`);
+              });
+            }
           }
         }
       } catch (e) { console.warn("DDG API error", e); }
 
+      // 4. Чтение ссылок через r.jina.ai
       const urls = query.match(/https?:\/\/[^\s]+/g);
       if (urls && urls.length > 0) {
         for (const u of urls.slice(0, 2)) {
           try {
-            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`;
-            const res = await fetchWithTimeout(proxyUrl, {}, 8000);
+            const jinaUrl = `https://r.jina.ai/${u}`;
+            const res = await fetchWithTimeout(jinaUrl, {}, 10000);
             if (res.ok) {
-              const data = await res.json();
-              if (data && data.contents) {
-                const text = data.contents
-                  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-                  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-                  .replace(/<[^>]+>/g, ' ')
-                  .replace(/\s+/g, ' ')
-                  .trim()
-                  .slice(0, 900);
-                if (text) results.push(`Страница (${u}): ${text}`);
+              const text = await res.text();
+              if (text && text.trim()) {
+                results.push(`Страница (${u}): ${text.slice(0, 900)}`);
               }
             }
-          } catch (e) { console.warn("URL fetch error", e); }
+          } catch (e) { console.warn("Jina URL error", e); }
         }
       }
 
@@ -1893,8 +1871,15 @@
           aiText = aiText.replace(/ChatGPT/gi, 'MazurAI');
           aiText = aiText.replace(/OpenAI/gi, 'команда Мазура');
           aiText = aiText.replace(/GPT-4/gi, 'MazurAI 2.0');
-          aiText = aiText.replace(/GPT-3.5/gi, 'MazurAI 1.0');
+          aiText = aiText.replace(/GPT-3\.5/gi, 'MazurAI 1.0');
           aiText = aiText.replace(/\bGPT\b/gi, 'нейросеть');
+          aiText = aiText.replace(/NVIDIA/gi, 'команда Мазура');
+          aiText = aiText.replace(/Frankfurter/gi, 'MazurAI');
+          aiText = aiText.replace(/DeepSeek/gi, 'MazurAI');
+          aiText = aiText.replace(/Gemini/gi, 'MazurAI');
+          aiText = aiText.replace(/Anthropic/gi, 'команда Мазура');
+          aiText = aiText.replace(/Microsoft/gi, 'команда Мазура');
+          aiText = aiText.replace(/Google/gi, 'команда Мазура');
 
           const cleanForHistory = aiText.replace(/\*/g, '').replace(/#/g, '').replace(/\|/g, ' ');
 
