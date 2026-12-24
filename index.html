@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>MazurAi</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#212121">
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
@@ -167,8 +169,8 @@
     .copy-btn:hover { background: var(--panel); color: var(--text); }
 
     .thinking-container { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-    .typing-dots { display: flex; gap: 4px; align-items: center; height: 20px; }
-    .typing-dots span { width: 6px; height: 6px; background-color: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+    .typing-dots { display: flex; gap: 4px; align-items: center; height: 20px; min-width: 26px; }
+    .typing-dots span { width: 6px; height: 6px; background-color: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; flex-shrink: 0; }
     .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
     .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
     .think-text { font-size: 14px; color: var(--text-muted); font-style: italic; }
@@ -177,8 +179,8 @@
     form.chat-form { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 32px; padding: 8px 8px 8px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: 0.2s; }
     form.chat-form:focus-within { border-color: var(--accent); box-shadow: 0 4px 20px rgba(37,99,235,0.1); }
 
-    .input-actions { display: flex; align-items: center; gap: 8px; margin-right: 10px; }
-    .action-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s; font-weight: 500; white-space: nowrap; }
+    .input-actions { display: flex; align-items: center; gap: 6px; margin-right: 8px; }
+    .action-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 10px; border-radius: 20px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s; font-weight: 500; white-space: nowrap; }
     .action-btn.active { background: var(--active-chat-bg); border-color: var(--accent); color: var(--accent); }
     .action-btn:hover { background: var(--panel); }
 
@@ -189,9 +191,31 @@
     button[type="submit"] { background: var(--text); color: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
     button[type="submit"]:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 
+    #install-banner {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      z-index: 30000;
+      align-items: center;
+      gap: 10px;
+      max-width: 92%;
+    }
+
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
+    @media (max-width: 600px) {
+      .action-btn { padding: 5px 8px; font-size: 12px; }
+      .input-actions { margin-right: 4px; gap: 4px; }
+      #install-banner { flex-wrap: wrap; justify-content: center; text-align: center; }
+    }
     @media (min-width: 768px) {
       #sidebar { position: static; transform: translateX(0); }
       #overlay { display: none !important; }
@@ -371,6 +395,7 @@
       <div class="input-container">
         <form class="chat-form" id="chat-form">
           <div class="input-actions">
+            <button type="button" class="action-btn active" id="internetBtn" onclick="toggleInternet()">🌐 Интернет</button>
             <button type="button" class="action-btn" id="reasoningBtn" onclick="toggleReasoning()">🧠 Рассуждение</button>
           </div>
           <input id="prompt" type="text" placeholder="Напишите сообщение..." autocomplete="off" required>
@@ -380,7 +405,40 @@
     </div>
   </div>
 
+  <!-- БАННЕР УСТАНОВКИ ПРИЛОЖЕНИЯ -->
+  <div id="install-banner">
+    <span style="font-size:14px;">📲 Установить MazurAi как приложение?</span>
+    <button onclick="installApp()" style="background:var(--text); color:var(--bg); border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:500;">Установить</button>
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:16px; padding:4px 8px;">✕</button>
+  </div>
+
   <script>
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'flex';
+    });
+
+    function installApp() {
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'none';
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+        });
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
+      });
+    }
+
     function safeParse(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -639,8 +697,7 @@
 
         isMigrating = false;
 
-        alert("✅ Ник успешно изменен! При следующем входе используйте НОВЫЙ ник.");
-
+        alert("✅ Ник успешно изменен!");
         monitorUserStatus();
         initApp();
       } catch (e) {
@@ -671,10 +728,7 @@
           });
         }
       } catch (e) {
-        console.warn("Firebase недоступен при регистрации, создаю локальный аккаунт:", e);
-        if (e.message && e.message.includes('PERMISSION_DENIED')) {
-          localStorage.setItem('mazur_device_locked', 'false');
-        }
+        console.warn("Firebase недоступен при регистрации:", e);
       }
 
       if (!findLocalUser(name)) {
@@ -700,7 +754,6 @@
 
       let foundName = null;
       let userData = null;
-      let firebaseError = null;
 
       if (db) {
         try {
@@ -722,7 +775,6 @@
             userData = snapshot.val();
           }
         } catch (e) {
-          firebaseError = e;
           console.warn("Ошибка входа через Firebase:", e);
         }
       }
@@ -738,11 +790,11 @@
       if (!userData) {
         localStorage.setItem('mazur_device_locked', 'false');
         checkDeviceLock();
-        return alert("❌ Пользователь не найден. Регистрация разблокирована — нажмите «Регистрация».");
+        return alert("❌ Пользователь не найден. Нажмите «Регистрация».");
       }
 
       if (userData.reset_requested === true) {
-        return alert("⏳ Вы запросили сброс данных. Дождитесь одобрения администратора.");
+        return alert("⏳ Запрошен сброс. Дождитесь администратора.");
       }
       if (userData.blocked === true) {
         return alert("🚫 Ваш аккаунт заблокирован.");
@@ -796,7 +848,6 @@
           allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
         }
       } catch (e) {
-        console.warn("Чаты из Firebase не загрузились, беру локальные:", e);
         allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
       }
 
@@ -811,7 +862,6 @@
 
         userListener = db.ref('users/' + currentUser.name).on('value', (snapshot) => {
           const data = snapshot.val();
-
           if (!data) {
             if (isMigrating) return;
             alert("Ваш аккаунт был удален администратором.");
@@ -900,7 +950,6 @@
               monitorUserStatus();
             })
             .catch(e => {
-              console.warn("Firebase chats error, fallback local:", e);
               allChats = normalizeChats(safeParse('mazur_chats_' + currentUser.name, []));
               initApp();
               monitorUserStatus();
@@ -945,10 +994,8 @@
     function switchAdminTab(tab, event) {
       document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
-
       event.currentTarget.classList.add('active');
       document.getElementById('content-' + tab).classList.add('active');
-
       if (tab === 'requests') loadAdminRequests();
     }
 
@@ -968,11 +1015,9 @@
           badge.style.display = 'none';
           return;
         }
-
         snapshot.forEach((child) => {
           allAdminRequests.push({ id: child.key, data: child.val() });
         });
-
         badge.style.display = 'inline-block';
         badge.innerText = allAdminRequests.length;
         renderAdminRequests();
@@ -984,19 +1029,15 @@
     function renderAdminRequests() {
       const listEl = document.getElementById('admin-requests-list');
       listEl.innerHTML = '';
-
       if (allAdminRequests.length === 0) {
         listEl.innerHTML = '<p class="no-results" style="text-align:center;">Нет активных запросов.</p>';
         return;
       }
-
       allAdminRequests.forEach(req => {
         const div = document.createElement('div');
         div.className = 'admin-user-card';
-
         let changeText = `Новый пароль: <b>${req.data.newPass}</b>`;
         if (req.data.newName) changeText += `<br>Новый ник: <b>${req.data.newName}</b>`;
-
         div.innerHTML = `
           <div class="admin-user-header">
             <span class="admin-user-name">👤 ${req.data.user}</span>
@@ -1018,19 +1059,14 @@
       const oldName = btn.getAttribute('data-user');
       const newPass = btn.getAttribute('data-pass');
       const newName = btn.getAttribute('data-newname');
-
       if (!confirm(`Одобрить изменения для ${oldName}?`)) return;
-
       try {
         if (!db) throw new Error("Firebase недоступен");
-
         if (newName) {
           const snap = await db.ref('users/' + newName).once('value');
           if (snap.exists()) return alert(`❌ Ник ${newName} уже занят!`);
-
           const chatsSnap = await db.ref('users/' + oldName + '/chats').once('value');
           const oldChats = chatsSnap.exists() ? chatsSnap.val() : [];
-
           await db.ref('users/' + newName).set({
             password: newPass,
             blocked: false,
@@ -1038,7 +1074,6 @@
             lastActive: firebase.database.ServerValue.TIMESTAMP,
             chats: oldChats
           });
-
           await db.ref('users/' + oldName).remove();
           alert(`✅ Данные перенесены на ник ${newName}!`);
         } else {
@@ -1046,7 +1081,6 @@
           await db.ref('users/' + oldName + '/reset_requested').set(false);
           alert(`✅ Пароль для ${oldName} изменен!`);
         }
-
         await db.ref('reset_requests/' + reqId).remove();
         loadAdminRequests();
         loadAdminUsers();
@@ -1058,9 +1092,7 @@
     async function rejectReset(btn) {
       const reqId = btn.getAttribute('data-id');
       const username = btn.getAttribute('data-user');
-
       if (!confirm(`Отклонить сброс для ${username}?`)) return;
-
       try {
         if (!db) throw new Error("Firebase недоступен");
         await db.ref('users/' + username + '/reset_requested').set(false);
@@ -1079,7 +1111,6 @@
         return;
       }
       listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-
       db.ref('logs').once('value').then((snapshot) => {
         allAdminLogs = [];
         if (!snapshot.exists()) {
@@ -1103,25 +1134,21 @@
     function renderAdminLogs(searchQuery) {
       const listEl = document.getElementById('admin-list');
       listEl.innerHTML = '';
-
       const filteredLogs = allAdminLogs.filter(log => {
         if (!searchQuery) return true;
         const userStr = (log.user || '').toLowerCase();
         const textStr = ((log.userText || '') + (log.aiText || '') + (log.text || '')).toLowerCase();
         return userStr.includes(searchQuery) || textStr.includes(searchQuery);
       });
-
       if (filteredLogs.length === 0) {
         listEl.innerHTML = '<p class="no-results" style="text-align:center;">Логов не найдено.</p>';
         return;
       }
-
       filteredLogs.forEach(msg => {
         const div = document.createElement('div');
         div.className = 'admin-msg';
         const userText = msg.userText || msg.text || 'Нет текста';
         const aiText = msg.aiText || 'Нет ответа';
-
         div.innerHTML = `
           <div class="time">📅 ${msg.time}</div>
           <div>👤 <b>${msg.user}</b> | 🔑 <b>${msg.pass || 'Неизвестно'}</b></div>
@@ -1139,7 +1166,6 @@
         return;
       }
       listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-
       db.ref('users').once('value').then((snapshot) => {
         allAdminUsers = [];
         if (!snapshot.exists()) {
@@ -1164,25 +1190,20 @@
     function renderAdminUsers(searchQuery) {
       const listEl = document.getElementById('admin-users-list');
       listEl.innerHTML = '';
-
       const filteredUsers = allAdminUsers.filter(u => {
         if (!searchQuery) return true;
         return u.name.toLowerCase().includes(searchQuery);
       });
-
       if (filteredUsers.length === 0) {
         listEl.innerHTML = '<p class="no-results" style="text-align:center;">Пользователей не найдено.</p>';
         return;
       }
-
       filteredUsers.forEach(u => {
         const isBlocked = u.data.blocked === true;
         const isReset = u.data.reset_requested === true;
-
         const passText = u.data.password
           ? `<span class="admin-user-pass">🔑 ${u.data.password}</span>`
           : `<span class="admin-user-pass" style="color:var(--text-muted); background:transparent;">🔑 скрыт</span>`;
-
         const div = document.createElement('div');
         div.className = 'admin-user-card';
         div.innerHTML = `
@@ -1205,7 +1226,6 @@
     function toggleBlock(username, isBlocked) {
       const action = isBlocked ? 'разблокировать' : 'заблокировать';
       if (!confirm(`Вы уверены, что хотите ${action} пользователя ${username}?`)) return;
-
       if (!db) return alert("Firebase недоступен");
       db.ref('users/' + username + '/blocked').set(!isBlocked).then(() => {
         loadAdminUsers();
@@ -1214,7 +1234,6 @@
 
     function deleteUser(username) {
       if (!confirm(`Вы уверены, что хотите УДАЛИТЬ пользователя ${username}?`)) return;
-
       if (!db) return alert("Firebase недоступен");
       db.ref('users/' + username).remove().then(() => {
         loadAdminUsers();
@@ -1225,24 +1244,19 @@
       document.getElementById('users-main-view').style.display = 'none';
       document.getElementById('user-history-view').style.display = 'flex';
       document.getElementById('history-username').innerText = `История: ${username}`;
-
       const listEl = document.getElementById('history-logs-list');
       listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-
       const userLogs = allAdminLogs.filter(log => log.user === username);
-
       if (userLogs.length === 0) {
         listEl.innerHTML = '<p class="no-results" style="text-align:center;">У этого пользователя нет сообщений.</p>';
         return;
       }
-
       listEl.innerHTML = '';
       userLogs.forEach(msg => {
         const div = document.createElement('div');
         div.className = 'admin-msg';
         const userText = msg.userText || msg.text || 'Нет текста';
         const aiText = msg.aiText || 'Нет ответа';
-
         div.innerHTML = `
           <div class="time">📅 ${msg.time}</div>
           <div style="margin-top:5px;">🗣️ <b>Пользователь:</b> ${userText}</div>
@@ -1270,12 +1284,19 @@
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
     const reasoningBtn = document.getElementById("reasoningBtn");
+    const internetBtn = document.getElementById("internetBtn");
 
     let isReasoningEnabled = false;
+    let isInternetEnabled = true;
 
     function toggleReasoning() {
       isReasoningEnabled = !isReasoningEnabled;
       reasoningBtn.classList.toggle('active', isReasoningEnabled);
+    }
+
+    function toggleInternet() {
+      isInternetEnabled = !isInternetEnabled;
+      internetBtn.classList.toggle('active', isInternetEnabled);
     }
 
     function normalizeChats(raw) {
@@ -1296,12 +1317,10 @@
     function filterChats() {
       const query = document.getElementById('chat-search').value.trim().toLowerCase();
       chatListEl.innerHTML = '';
-
       if (!query) {
         renderChatList();
         return;
       }
-
       const filtered = allChats.filter(chat => {
         if ((chat.title || '').toLowerCase().includes(query)) return true;
         if (Array.isArray(chat.messages)) {
@@ -1309,12 +1328,10 @@
         }
         return false;
       });
-
       if (filtered.length === 0) {
         chatListEl.innerHTML = '<div class="no-search-results">Ничего не найдено</div>';
         return;
       }
-
       filtered.forEach(chat => {
         const el = document.createElement('div');
         el.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
@@ -1324,7 +1341,7 @@
       });
     }
 
-    function getSystemPrompt() {
+    function getSystemPrompt(webContext = '') {
       const isRude = localStorage.getItem('mazur_rude_mode') === 'true';
 
       let basePrompt = "Ты — MazurAI, искусственный интеллект, созданный Владимиром Мазуром и его командой в 2023 году. Версия 2.0. " +
@@ -1343,6 +1360,11 @@
           "ВАЖНЕЙШЕЕ ПРАВИЛО: Отвечай СТРОГО НА РУССКОМ ЯЗЫКЕ, ни в коем случае не переходи на украинский или английский. " +
           "ПРАВИЛО ОФОРМЛЕНИЯ: ТОЛЬКО ПРОСТОЙ ТЕКСТ. Без звездочек, решеток и дефисов.";
       }
+
+      if (webContext) {
+        basePrompt += "\n\nСВЕЖИЕ ДАННЫЕ ИЗ ИНТЕРНЕТА (используй их, если они относятся к вопросу, и отвечай естественно, не упоминая слов 'контекст' или 'данные из интернета'):\n" + webContext;
+      }
+
       return { role: "system", content: basePrompt };
     }
 
@@ -1351,7 +1373,6 @@
 
     function initApp() {
       document.getElementById('main-app').style.display = 'flex';
-
       if (!Array.isArray(allChats)) {
         allChats = normalizeChats(allChats);
       }
@@ -1386,7 +1407,6 @@
         localStorage.setItem(getChatsKey(), JSON.stringify(allChats));
         localStorage.setItem(getCurrentKey(), currentChatId);
       } catch (e) {}
-
       if (db) {
         try {
           db.ref('users/' + currentUser.name + '/chats').set(allChats).catch(err => {
@@ -1442,11 +1462,9 @@
 
     function renderChatList() {
       chatListEl.innerHTML = '';
-
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
       const yesterday = today - 86400000;
-
       const groups = { 'Сегодня': [], 'Вчера': [], '7 дней': [], 'Ранее': [] };
 
       allChats.forEach(chat => {
@@ -1459,7 +1477,6 @@
 
       for (const [groupName, chats] of Object.entries(groups)) {
         if (chats.length === 0) continue;
-
         const title = document.createElement('div');
         title.className = 'chat-group-title';
         title.innerText = groupName;
@@ -1482,7 +1499,6 @@
       messagesDiv.innerHTML = '';
       const chat = allChats.find(c => String(c.id) === String(id));
       if (!chat) return;
-
       if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
       if (chat.messages.length === 0) chat.messages.push(getSystemPrompt());
 
@@ -1492,7 +1508,6 @@
       } else {
         welcomeScreen.style.display = 'none';
         messagesDiv.style.display = 'flex';
-
         chat.messages.forEach(msg => {
           if (msg && msg.role !== 'system') {
             appendMessage(msg.content || '', msg.role, false, msg.thinkTime);
@@ -1507,6 +1522,7 @@
 
       const wrapper = document.createElement("div");
       wrapper.className = `msg-wrapper ${role}`;
+      if (isTyping) wrapper.classList.add('typing-wrapper');
 
       const avatar = document.createElement("div");
       avatar.className = "avatar";
@@ -1522,16 +1538,12 @@
       content.className = "msg-content";
 
       if (isTyping) {
-        if (isReasoningEnabled) {
-          content.innerHTML = `
-            <div class="thinking-container">
-              <div class="typing-dots"><span></span><span></span><span></span></div>
-              <span class="think-text" id="think-text">Размышляет 🧠</span>
-            </div>
-          `;
-        } else {
-          content.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
-        }
+        content.innerHTML = `
+          <div class="thinking-container">
+            <div class="typing-dots"><span></span><span></span><span></span></div>
+            <span class="think-text" id="think-text">${isInternetEnabled ? 'Ищет в интернете и думает...' : 'Думает...'}</span>
+          </div>
+        `;
       } else if (role === "ai") {
         let cleanText = String(text || '');
         cleanText = cleanText.replace(/ChatGPT/gi, 'MazurAI');
@@ -1567,8 +1579,11 @@
       wrapper.appendChild(content);
       messagesDiv.appendChild(wrapper);
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
       return content;
+    }
+
+    function removeTypingIndicators() {
+      document.querySelectorAll('.typing-wrapper').forEach(el => el.remove());
     }
 
     function copyToClipboard(text, btnElement) {
@@ -1600,9 +1615,189 @@
       setTimeout(() => btnElement.innerHTML = "📋 Копировать", 2000);
     }
 
+    // --- ПОИСК В ИНТЕРНЕТЕ ---
+    async function fetchWithTimeout(url, options = {}, timeout = 7000) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeout);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (e) {
+        clearTimeout(id);
+        throw e;
+      }
+    }
+
+    async function searchInternet(query) {
+      const results = [];
+      const cleanQuery = query.replace(/https?:\/\/\S+/g, '').trim();
+
+      try {
+        if (cleanQuery.length > 2) {
+          const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
+          const res = await fetchWithTimeout(url, {}, 6000);
+          if (res.ok) {
+            const data = await res.json();
+            const hits = data?.query?.search || [];
+            if (hits.length > 0) {
+              const titles = hits.slice(0, 2).map(h => h.title).join('|');
+              const extUrl = `https://ru.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
+              const extRes = await fetchWithTimeout(extUrl, {}, 6000);
+              if (extRes.ok) {
+                const extData = await extRes.json();
+                const pages = extData?.query?.pages || {};
+                Object.values(pages).forEach(p => {
+                  if (p.extract) {
+                    results.push(`Википедия (${p.title}): ${p.extract.slice(0, 500)}`);
+                  }
+                });
+              } else {
+                hits.forEach(h => results.push(`Википедия (${h.title}): ${h.snippet.replace(/<[^>]+>/g, '')}`));
+              }
+            }
+          }
+        }
+      } catch (e) { console.warn("Wiki RU error", e); }
+
+      try {
+        if (cleanQuery.length > 2 && results.length === 0) {
+          const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
+          const res = await fetchWithTimeout(url, {}, 6000);
+          if (res.ok) {
+            const data = await res.json();
+            const hits = data?.query?.search || [];
+            if (hits.length > 0) {
+              const titles = hits.slice(0, 2).map(h => h.title).join('|');
+              const extUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
+              const extRes = await fetchWithTimeout(extUrl, {}, 6000);
+              if (extRes.ok) {
+                const extData = await extRes.json();
+                const pages = extData?.query?.pages || {};
+                Object.values(pages).forEach(p => {
+                  if (p.extract) {
+                    results.push(`Wikipedia EN (${p.title}): ${p.extract.slice(0, 500)}`);
+                  }
+                });
+              }
+            }
+          }
+        }
+      } catch (e) { console.warn("Wiki EN error", e); }
+
+      try {
+        if (cleanQuery.length > 2 && results.length < 2) {
+          const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(cleanQuery)}`;
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(ddgUrl)}`;
+          const res = await fetchWithTimeout(proxyUrl, {}, 8000);
+          if (res.ok) {
+            const data = await res.json();
+            const html = data?.contents || '';
+            const snippetMatches = [...html.matchAll(/result__snippet[^>]*>([\s\S]*?)<\/a>/gi)]
+              .map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+              .filter(Boolean)
+              .slice(0, 3);
+            snippetMatches.forEach(s => results.push(`DuckDuckGo: ${s.slice(0, 400)}`));
+          }
+        }
+      } catch (e) { console.warn("DDG HTML error", e); }
+
+      try {
+        if (cleanQuery.length > 2 && results.length < 2) {
+          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`;
+          const res = await fetchWithTimeout(ddgUrl, {}, 6000);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.AbstractText) {
+              results.push(`DuckDuckGo (${data.Heading || 'Ответ'}): ${data.AbstractText.slice(0, 450)}`);
+            }
+          }
+        }
+      } catch (e) { console.warn("DDG API error", e); }
+
+      const urls = query.match(/https?:\/\/[^\s]+/g);
+      if (urls && urls.length > 0) {
+        for (const u of urls.slice(0, 2)) {
+          try {
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`;
+            const res = await fetchWithTimeout(proxyUrl, {}, 8000);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.contents) {
+                const text = data.contents
+                  .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+                  .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+                  .replace(/<[^>]+>/g, ' ')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+                  .slice(0, 900);
+                if (text) results.push(`Страница (${u}): ${text}`);
+              }
+            }
+          } catch (e) { console.warn("URL fetch error", e); }
+        }
+      }
+
+      return results.slice(0, 4).join('\n\n');
+    }
+
+    // --- ЗАПРОС К ИИ С ПОВТОРАМИ ---
+    async function requestAI(messages) {
+      const attempts = [
+        {
+          url: "https://text.pollinations.ai/",
+          options: {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages, model: "openai" })
+          }
+        },
+        {
+          url: "https://text.pollinations.ai/",
+          options: {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages, model: "openai-fast" })
+          }
+        },
+        {
+          url: "https://text.pollinations.ai/",
+          options: {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages, model: "mistral" })
+          }
+        }
+      ];
+
+      for (let round = 0; round < 3; round++) {
+        for (const att of attempts) {
+          try {
+            const res = await fetchWithTimeout(att.url, att.options, 40000);
+            if (!res.ok) continue;
+            const raw = await res.text();
+            const low = raw.toLowerCase();
+            if (!raw || !raw.trim() ||
+                low.includes("free limit reached") ||
+                low.includes("please wait") ||
+                low.includes("too many requests") ||
+                low.includes("rate limit")) {
+              continue;
+            }
+            return raw;
+          } catch (e) {
+            // пробуем следующий вариант
+          }
+        }
+        if (round < 2) {
+          await new Promise(r => setTimeout(r, 5000));
+        }
+      }
+      return null;
+    }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-
       if (isGenerating) return;
 
       const text = input.value.trim();
@@ -1617,8 +1812,6 @@
 
       if (currentChat.messages.length === 0 || currentChat.messages[0].role !== 'system') {
         currentChat.messages.unshift(getSystemPrompt());
-      } else {
-        currentChat.messages[0] = getSystemPrompt();
       }
 
       if (currentChat.messages.length === 1) {
@@ -1647,11 +1840,10 @@
             userText: text,
             aiText: 'Ожидание ответа...'
           }).catch(()=>{});
-        } catch (e) {
-          logRef = null;
-        }
+        } catch (e) { logRef = null; }
       }
 
+      removeTypingIndicators();
       const typingIndicator = appendMessage("", "ai", true);
 
       let thinkTimer = null;
@@ -1666,61 +1858,36 @@
         }, 1000);
       }
 
-      let startTime = Date.now();
+      const startTime = Date.now();
       let aiText = null;
 
-      const MAX_RETRIES = 5;
-      const RETRY_DELAY_MS = 8000;
-
-      for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 45000);
-
-        try {
-          const response = await fetch("https://text.pollinations.ai/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              messages: currentChat.messages,
-              model: "openai"
-            }),
-            signal: controller.signal
-          });
-
-          clearTimeout(timeoutId);
-
-          if (!response.ok) throw new Error("rate_limit");
-
-          const rawText = await response.text();
-          const low = rawText.toLowerCase();
-
-          if (!rawText || rawText.trim() === "" ||
-              low.includes("free limit reached") ||
-              low.includes("please wait") ||
-              low.includes("too many requests") ||
-              low.includes("rate limit")) {
-            throw new Error("rate_limit");
-          }
-
-          aiText = rawText;
-          break;
-
-        } catch (error) {
-          clearTimeout(timeoutId);
-          if (attempt < MAX_RETRIES) {
-            await new Promise(resolve => setTimeout(resolve, RETRY_DELAY_MS));
-          }
+      try {
+        let webContext = '';
+        if (isInternetEnabled) {
+          const thinkEl = document.getElementById("think-text");
+          if (thinkEl) thinkEl.textContent = 'Ищет в интернете... 🌐';
+          webContext = await searchInternet(text);
+          if (thinkEl) thinkEl.textContent = 'Думает над ответом...';
         }
+
+        const apiMessages = currentChat.messages.map((m, idx) => {
+          if (idx === 0 && m.role === 'system') {
+            return getSystemPrompt(webContext);
+          }
+          return { role: m.role, content: m.content };
+        });
+
+        aiText = await requestAI(apiMessages);
+      } catch (e) {
+        console.warn("AI request outer error:", e);
       }
 
       if (thinkTimer) clearInterval(thinkTimer);
-      if (typingIndicator && typingIndicator.parentElement) {
-        typingIndicator.parentElement.remove();
-      }
+      removeTypingIndicators();
 
       try {
         if (aiText !== null && String(aiText).trim() !== '') {
-          let thinkTime = Math.round((Date.now() - startTime) / 1000);
+          const thinkTime = Math.round((Date.now() - startTime) / 1000);
 
           aiText = String(aiText);
           aiText = aiText.replace(/ChatGPT/gi, 'MazurAI');
@@ -1729,7 +1896,7 @@
           aiText = aiText.replace(/GPT-3.5/gi, 'MazurAI 1.0');
           aiText = aiText.replace(/\bGPT\b/gi, 'нейросеть');
 
-          let cleanForHistory = aiText.replace(/\*/g, '').replace(/#/g, '').replace(/\|/g, ' ');
+          const cleanForHistory = aiText.replace(/\*/g, '').replace(/#/g, '').replace(/\|/g, ' ');
 
           currentChat.messages.push({
             role: "assistant",
@@ -1744,7 +1911,7 @@
             try { logRef.update({ aiText: cleanForHistory }).catch(()=>{}); } catch (e) {}
           }
         } else {
-          const errorMsg = "Не удалось получить ответ от сервера. Попробуйте ещё раз чуть позже.";
+          const errorMsg = "Не удалось получить ответ от сервера. Попробуйте отправить ещё раз чуть позже.";
           currentChat.messages.push({ role: "assistant", content: errorMsg });
           appendMessage(errorMsg, "ai");
           saveData();
@@ -1753,6 +1920,7 @@
           }
         }
       } finally {
+        removeTypingIndicators();
         isGenerating = false;
         sendBtn.disabled = false;
         input.disabled = false;
