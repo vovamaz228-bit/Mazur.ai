@@ -50,16 +50,18 @@
     .forgot-btn:hover { color: var(--text) !important; }
 
     #settings-modal, #reset-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 20000; align-items: center; justify-content: center; padding: 20px; }
-    .settings-box { background: var(--bg); border-radius: 24px; width: 100%; max-width: 400px; padding: 24px; display: flex; flex-direction: column; gap: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+    .settings-box { background: var(--bg); border-radius: 24px; width: 100%; max-width: 420px; padding: 24px; display: flex; flex-direction: column; gap: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
     .settings-box h3 { text-align: center; font-weight: 600; font-size: 20px; }
     .settings-section { display: flex; flex-direction: column; gap: 10px; }
     .settings-section h4 { font-size: 13px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
     .settings-box input, .settings-box select, .settings-box textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; font-size: 15px; font-family: inherit; }
-    .settings-box textarea { resize: vertical; min-height: 80px; }
+    .settings-box textarea { resize: vertical; min-height: 90px; line-height: 1.4; }
     .settings-box button { padding: 12px; border-radius: 12px; border: none; font-weight: 500; cursor: pointer; transition: 0.2s; font-size: 15px; }
     .btn-save { background: var(--text); color: var(--bg); }
     .btn-close { background: var(--panel); color: var(--text); margin-top: 10px; }
     .btn-danger { background: #fee2e2; color: #ef4444; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-btn { background: var(--panel) !important; color: var(--text) !important; padding: 7px 10px !important; font-size: 12px !important; border-radius: 10px !important; }
 
     #admin-panel { display: none; flex-direction: column; width: 100%; height: 100%; background: var(--bg); z-index: 9999; position: absolute; top: 0; left: 0; }
     .admin-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
@@ -162,8 +164,8 @@
     .copy-btn:hover { background: var(--panel); color: var(--text); }
 
     .thinking-container { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-    .typing-dots { display: flex; gap: 4px; align-items: center; height: 20px; min-width: 26px; }
-    .typing-dots span { width: 6px; height: 6px; background-color: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; flex-shrink: 0; }
+    .typing-dots { display: inline-flex; flex-direction: row !important; gap: 4px; align-items: center; height: 20px; min-width: 26px; }
+    .typing-dots span { display: inline-block; width: 6px; height: 6px; background-color: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; flex-shrink: 0; }
     .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
     .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
     .think-text { font-size: 14px; color: var(--text-muted); font-style: italic; }
@@ -185,20 +187,9 @@
     button[type="submit"]:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 
     #install-banner {
-      display: none;
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
-      z-index: 30000;
-      align-items: center;
-      gap: 10px;
-      max-width: 92%;
+      display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--bg); border: 1px solid var(--border); padding: 12px 16px; border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2); z-index: 30000; align-items: center; gap: 10px; max-width: 92%;
     }
 
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -218,41 +209,32 @@
 </head>
 <body data-theme="light">
 
-  <!-- ЭКРАН ВХОДА/РЕГИСТРАЦИИ -->
   <div id="login-screen">
     <div class="login-box">
       <div style="font-size: 40px; margin-bottom: 10px;">🐳</div>
       <h2>Вход в MazurAi</h2>
       <p style="color: var(--text-muted); font-size: 14px;" id="login-subtitle">Войдите или создайте новый аккаунт</p>
-
       <div class="input-group">
         <input type="text" id="login-name" placeholder="Ваше имя" autocomplete="off">
         <input type="password" id="login-pass" placeholder="Ваш пароль" autocomplete="off">
       </div>
-
       <div class="btn-group">
         <button class="btn-login" onclick="loginUser()">Войти</button>
         <button class="btn-register" id="reg-btn" onclick="registerUser()">Регистрация</button>
       </div>
-
       <button class="forgot-btn" onclick="openResetModal()">Забыли пароль или ник?</button>
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО СБРОСА ПАРОЛЯ -->
   <div id="reset-modal">
     <div class="settings-box">
       <h3>Восстановление</h3>
-      <p style="color: var(--text-muted); font-size: 14px; text-align: center; margin-top: -10px;">
-        Введите старый ник и новый пароль.
-      </p>
-
+      <p style="color: var(--text-muted); font-size: 14px; text-align: center; margin-top: -10px;">Введите старый ник и новый пароль.</p>
       <div class="settings-section" style="margin-top: 10px;">
         <input type="text" id="reset-name" placeholder="Старый ник" autocomplete="off">
         <input type="text" id="reset-newname" placeholder="Новый ник (необязательно)" autocomplete="off">
         <input type="password" id="reset-pass" placeholder="Новый пароль" autocomplete="off">
       </div>
-
       <div class="btn-group" style="margin-top: 10px;">
         <button class="btn-login" onclick="submitResetRequest()" style="background: var(--text); color: var(--bg);">Отправить</button>
         <button class="btn-register" onclick="closeResetModal()" style="background: var(--panel); color: var(--text);">Отмена</button>
@@ -260,7 +242,6 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО НАСТРОЕК -->
   <div id="settings-modal">
     <div class="settings-box">
       <h3>Настройки</h3>
@@ -284,9 +265,15 @@
       </div>
 
       <div class="settings-section">
-        <h4>Инструкция для ИИ (характер)</h4>
-        <textarea id="set-custom-prompt" placeholder="Напиши, как ИИ должен отвечать (например: 'отвечай кратко', 'используй юмор', 'называй меня боссом')..."></textarea>
-        <button class="btn-save" onclick="saveCustomPrompt()">Сохранить инструкцию</button>
+        <h4>Характер ИИ (инструкция)</h4>
+        <div class="preset-row">
+          <button type="button" class="preset-btn" onclick="applyPreset('anime')">🌸 Аниме-тян (Семпай)</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('smart')">🧠 Умная и краткая</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('friend')">😎 Дружелюбный бро</button>
+          <button type="button" class="preset-btn" onclick="applyPreset('clear')">🧹 Очистить</button>
+        </div>
+        <textarea id="set-custom-prompt" oninput="autoSavePrompt()" placeholder="Например: Называй меня Семпай. Ты — милая анимешница, говоришь нежно и мило..."></textarea>
+        <button class="btn-save" onclick="saveCustomPrompt(true)">Сохранить и начать новый чат</button>
       </div>
 
       <div class="settings-section">
@@ -297,13 +284,11 @@
     </div>
   </div>
 
-  <!-- СЕКРЕТНАЯ АДМИНКА -->
   <div id="admin-panel">
     <div class="admin-header">
       <h2 style="font-size: 18px; font-weight: 600;">Админ-панель</h2>
       <button class="admin-btn" onclick="window.location.href = window.location.pathname">Выйти</button>
     </div>
-
     <div class="admin-tabs">
       <div class="admin-tab active" onclick="switchAdminTab('users', event)">Пользователи</div>
       <div class="admin-tab" onclick="switchAdminTab('logs', event)">Логи</div>
@@ -312,7 +297,6 @@
         <span id="req-badge" style="background:#ef4444; color:white; border-radius:10px; padding:2px 6px; font-size:11px; position:absolute; top:0px; right:0px; display:none;">0</span>
       </div>
     </div>
-
     <div class="admin-content active" id="content-users">
       <div id="users-main-view">
         <div class="admin-search-container">
@@ -320,27 +304,23 @@
         </div>
         <div id="admin-users-list"></div>
       </div>
-
       <div id="user-history-view">
         <button class="back-btn" onclick="closeUserHistory()">← Назад к списку</button>
         <h3 id="history-username" style="margin-bottom: 15px; font-size: 18px;">История: Имя</h3>
         <div id="history-logs-list"></div>
       </div>
     </div>
-
     <div class="admin-content" id="content-logs">
       <div class="admin-search-container">
         <input type="text" id="admin-search" placeholder="Поиск по тексту или имени..." oninput="filterAdminLogs()">
       </div>
       <div id="admin-list"></div>
     </div>
-
     <div class="admin-content" id="content-requests">
       <div id="admin-requests-list"></div>
     </div>
   </div>
 
-  <!-- ОСНОВНОЙ САЙТ -->
   <div id="main-app" style="display: none;">
     <div id="sidebar">
       <div class="sidebar-header">
@@ -348,13 +328,10 @@
           <span style="font-size: 18px;">＋</span> Новый чат
         </button>
       </div>
-
       <div class="search-container">
         <input type="text" id="chat-search" placeholder="Поиск в содержимом чата..." oninput="filterChats()">
       </div>
-
       <div class="chat-list" id="chatList"></div>
-
       <div class="sidebar-footer">
         <div class="user-profile" onclick="openSettings()">
           <div class="user-avatar-icon" id="user-avatar-letter">U</div>
@@ -371,7 +348,6 @@
         <div class="chat-title-header" id="header-chat-title">Новый чат</div>
         <button class="new-chat-icon-btn" onclick="createNewChat()" title="Новый чат">⊕</button>
       </header>
-
       <div id="chat-container">
         <div id="welcome-screen">
           <div id="welcome-emoji">🐳</div>
@@ -379,7 +355,6 @@
         </div>
         <div id="messages" style="display: none;"></div>
       </div>
-
       <div class="input-container">
         <form class="chat-form" id="chat-form">
           <div class="input-actions">
@@ -393,7 +368,6 @@
     </div>
   </div>
 
-  <!-- БАННЕР УСТАНОВКИ ПРИЛОЖЕНИЯ -->
   <div id="install-banner">
     <span style="font-size:14px;">📲 Установить MazurAi как приложение?</span>
     <button onclick="installApp()" style="background:var(--text); color:var(--bg); border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:500;">Установить</button>
@@ -402,25 +376,20 @@
 
   <script>
     let deferredPrompt = null;
-
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
       const banner = document.getElementById('install-banner');
       if (banner) banner.style.display = 'flex';
     });
-
     function installApp() {
       const banner = document.getElementById('install-banner');
       if (banner) banner.style.display = 'none';
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(() => {
-          deferredPrompt = null;
-        });
+        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
       }
     }
-
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
@@ -433,9 +402,7 @@
         if (!raw) return fallback;
         const parsed = JSON.parse(raw);
         return parsed === undefined ? fallback : parsed;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     if (window.location.search.includes('reset')) {
@@ -461,10 +428,7 @@
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
       }
-    } catch (e) {
-      console.warn("Ошибка Firebase:", e);
-      db = null;
-    }
+    } catch (e) { console.warn("Ошибка Firebase:", e); db = null; }
 
     let currentUser = safeParse('mazur_current_user', null);
     let userListener = null;
@@ -473,12 +437,16 @@
     let isMigrating = false;
     let isGenerating = false;
 
-    function getLocalUsers() {
-      return safeParse('mazur_local_users', {});
+    // --- ХАРАКТЕР ПО УМОЛЧАНИЮ ---
+    const DEFAULT_PROMPT = "Называй меня Семпай. Ты — милая анимешница: говоришь нежно, мило, с лёгким аниме-стилем, всегда обращайся ко мне «Семпай», улыбайся и с радостью помогай.";
+    if (localStorage.getItem('mazur_custom_prompt') === null) {
+      localStorage.setItem('mazur_custom_prompt', DEFAULT_PROMPT);
     }
-    function saveLocalUsers(users) {
-      localStorage.setItem('mazur_local_users', JSON.stringify(users));
-    }
+    // На всякий случай убираем старый флаг грубости
+    localStorage.removeItem('mazur_rude_mode');
+
+    function getLocalUsers() { return safeParse('mazur_local_users', {}); }
+    function saveLocalUsers(users) { localStorage.setItem('mazur_local_users', JSON.stringify(users)); }
     function saveLocalUser(name, data) {
       const users = getLocalUsers();
       users[name] = data;
@@ -489,20 +457,15 @@
       if (users[name]) return { name, data: users[name] };
       const lower = String(name).toLowerCase();
       for (const key of Object.keys(users)) {
-        if (key.toLowerCase() === lower) {
-          return { name: key, data: users[key] };
-        }
+        if (key.toLowerCase() === lower) return { name: key, data: users[key] };
       }
       return null;
     }
 
     if (currentUser && currentUser.name && currentUser.pass) {
       saveLocalUser(currentUser.name, {
-        password: currentUser.pass,
-        blocked: false,
-        reset_requested: false,
-        lastActive: Date.now(),
-        chats: safeParse('mazur_chats_' + currentUser.name, [])
+        password: currentUser.pass, blocked: false, reset_requested: false,
+        lastActive: Date.now(), chats: safeParse('mazur_chats_' + currentUser.name, [])
       });
     }
 
@@ -511,20 +474,58 @@
     const themeSelect = document.getElementById('set-theme');
     if (themeSelect) themeSelect.value = savedTheme;
 
-    const savedCustomPrompt = localStorage.getItem('mazur_custom_prompt') || '';
-    const customPromptEl = document.getElementById('set-custom-prompt');
-    if (customPromptEl) customPromptEl.value = savedCustomPrompt;
-
-    function saveCustomPrompt() {
+    function updateCustomPromptUI() {
       const el = document.getElementById('set-custom-prompt');
-      if (!el) return;
-      localStorage.setItem('mazur_custom_prompt', el.value.trim());
-      alert("✅ Инструкция для ИИ сохранена!");
+      if (el) el.value = localStorage.getItem('mazur_custom_prompt') || '';
+    }
+    updateCustomPromptUI();
+
+    function autoSavePrompt() {
+      const el = document.getElementById('set-custom-prompt');
+      if (el) localStorage.setItem('mazur_custom_prompt', el.value);
     }
 
-    function openResetModal() {
-      document.getElementById('reset-modal').style.display = 'flex';
+    function applyPreset(type) {
+      let val = '';
+      if (type === 'anime') {
+        val = "Называй меня Семпай. Ты — милая анимешница: говоришь нежно, мило, с лёгким аниме-стилем, всегда обращайся ко мне «Семпай», улыбайся и с радостью помогай.";
+      } else if (type === 'smart') {
+        val = "Отвечай кратко, по делу, умно и дружелюбно. Без лишней воды.";
+      } else if (type === 'friend') {
+        val = "Общайся со мной как близкий друг, на «ты», с юмором и поддержкой.";
+      } else {
+        val = '';
+      }
+      const el = document.getElementById('set-custom-prompt');
+      if (el) el.value = val;
+      localStorage.setItem('mazur_custom_prompt', val);
+      saveCustomPrompt(true);
     }
+
+    function saveCustomPrompt(showAlert = true) {
+      const el = document.getElementById('set-custom-prompt');
+      const val = el ? el.value.trim() : '';
+      localStorage.setItem('mazur_custom_prompt', val);
+
+      // Обновляем системный промпт во всех чатах
+      allChats.forEach(chat => {
+        if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
+        if (chat.messages.length > 0 && chat.messages[0].role === 'system') {
+          chat.messages[0] = getSystemPrompt('', isInternetEnabled);
+        } else {
+          chat.messages.unshift(getSystemPrompt('', isInternetEnabled));
+        }
+      });
+      saveData();
+
+      if (showAlert) {
+        // Создаём новый чат, чтобы старые грубые сообщения не перебивали новый характер
+        createNewChat();
+        alert("✅ Характер сохранён! Создан новый чат с чистого листа.");
+      }
+    }
+
+    function openResetModal() { document.getElementById('reset-modal').style.display = 'flex'; }
     function closeResetModal() {
       document.getElementById('reset-modal').style.display = 'none';
       document.getElementById('reset-name').value = '';
@@ -536,31 +537,22 @@
       const name = document.getElementById('reset-name').value.trim();
       const newName = document.getElementById('reset-newname').value.trim();
       const newPass = document.getElementById('reset-pass').value.trim();
-
       if (!name || !newPass) return alert("Заполните старый ник и новый пароль!");
       if (newName && newName.toLowerCase() === name.toLowerCase()) return alert("Старый и новый ник совпадают.");
 
       try {
         if (!db) throw new Error("Нет подключения к Firebase");
-
         const snapshot = await db.ref('users/' + name).once('value');
-        if (!snapshot.exists()) {
-          return alert(`❌ Пользователь с ником "${name}" не найден.`);
-        }
-
+        if (!snapshot.exists()) return alert(`❌ Пользователь с ником "${name}" не найден.`);
         if (newName) {
           const newSnap = await db.ref('users/' + newName).once('value');
           if (newSnap.exists()) return alert("❌ Новый ник уже занят!");
         }
-
         await db.ref('users/' + name + '/reset_requested').set(true);
         await db.ref('reset_requests').push({
-          user: name,
-          newName: newName || null,
-          newPass: newPass,
+          user: name, newName: newName || null, newPass,
           time: new Date().toLocaleString()
         });
-
         alert("✅ Запрос отправлен! Ожидайте одобрения администратора.");
         closeResetModal();
       } catch (e) {
@@ -573,7 +565,7 @@
         const finalName = newName || local.name;
         users[finalName] = data;
         saveLocalUsers(users);
-        alert("✅ Пароль/ник изменены локально (Firebase недоступен).");
+        alert("✅ Пароль/ник изменены локально.");
         closeResetModal();
       }
     }
@@ -586,12 +578,9 @@
       if (!currentUser) return;
       document.getElementById('set-nickname').placeholder = `Новый ник (сейчас: ${currentUser.name})`;
       document.getElementById('set-password').placeholder = `Новый пароль`;
-      const cp = document.getElementById('set-custom-prompt');
-      if (cp) cp.value = localStorage.getItem('mazur_custom_prompt') || '';
+      updateCustomPromptUI();
     }
-    function closeSettings() {
-      document.getElementById('settings-modal').style.display = 'none';
-    }
+    function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; }
 
     function changeTheme(theme) {
       document.body.setAttribute('data-theme', theme);
@@ -601,31 +590,17 @@
     async function changePassword() {
       const newPass = document.getElementById('set-password').value.trim();
       if (!newPass) return alert("Введите новый пароль!");
-
       try {
-        if (db) {
-          await db.ref('users/' + currentUser.name + '/password').set(newPass);
-        }
-      } catch (e) {
-        console.warn("Не удалось сохранить пароль в Firebase, сохраняю локально:", e);
-      }
-
+        if (db) await db.ref('users/' + currentUser.name + '/password').set(newPass);
+      } catch (e) { console.warn("Пароль сохранён локально:", e); }
       currentUser.pass = newPass;
       localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
-
       const local = findLocalUser(currentUser.name);
-      if (local) {
-        saveLocalUser(local.name, { ...local.data, password: newPass });
-      } else {
-        saveLocalUser(currentUser.name, {
-          password: newPass,
-          blocked: false,
-          reset_requested: false,
-          lastActive: Date.now(),
-          chats: allChats
-        });
-      }
-
+      if (local) saveLocalUser(local.name, { ...local.data, password: newPass });
+      else saveLocalUser(currentUser.name, {
+        password: newPass, blocked: false, reset_requested: false,
+        lastActive: Date.now(), chats: allChats
+      });
       alert("✅ Пароль успешно изменен!");
       document.getElementById('set-password').value = '';
     }
@@ -634,63 +609,41 @@
       const newName = document.getElementById('set-nickname').value.trim().replace(/\s+/g, '');
       if (!newName) return alert("Введите новый ник!");
       if (newName.toLowerCase() === currentUser.name.toLowerCase()) return alert("Это ваш текущий ник.");
-
       try {
         if (db) {
           const snapshot = await db.ref('users/' + newName).once('value');
           if (snapshot.exists()) return alert("❌ Этот ник уже занят!");
         }
         if (findLocalUser(newName)) return alert("❌ Этот ник уже занят локально!");
-
         isMigrating = true;
         const oldName = currentUser.name;
-
         if (db) {
           if (userListener) db.ref('users/' + oldName).off('value', userListener);
-
           const chatsSnapshot = await db.ref('users/' + oldName + '/chats').once('value');
           const chatsToMigrate = chatsSnapshot.exists() ? chatsSnapshot.val() : allChats;
-
           await db.ref('users/' + newName).set({
-            password: currentUser.pass,
-            blocked: false,
-            reset_requested: false,
-            lastActive: firebase.database.ServerValue.TIMESTAMP,
-            chats: chatsToMigrate
+            password: currentUser.pass, blocked: false, reset_requested: false,
+            lastActive: firebase.database.ServerValue.TIMESTAMP, chats: chatsToMigrate
           });
-
           await db.ref('users/' + oldName).remove();
         }
-
         const oldChatsKey = 'mazur_chats_' + oldName;
         const newChatsKey = 'mazur_chats_' + newName;
         localStorage.setItem(newChatsKey, localStorage.getItem(oldChatsKey) || JSON.stringify(allChats));
         localStorage.removeItem(oldChatsKey);
-
         const users = getLocalUsers();
-        if (users[oldName]) {
-          users[newName] = { ...users[oldName] };
-          delete users[oldName];
-          saveLocalUsers(users);
-        }
-
+        if (users[oldName]) { users[newName] = { ...users[oldName] }; delete users[oldName]; saveLocalUsers(users); }
         currentUser.name = newName;
         localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
         saveLocalUser(newName, {
-          password: currentUser.pass,
-          blocked: false,
-          reset_requested: false,
-          lastActive: Date.now(),
-          chats: allChats
+          password: currentUser.pass, blocked: false, reset_requested: false,
+          lastActive: Date.now(), chats: allChats
         });
-
         document.getElementById('display-username').innerText = newName;
         document.getElementById('user-avatar-letter').innerText = newName.charAt(0).toUpperCase();
         document.getElementById('set-nickname').value = '';
         updateSettingsUI();
-
         isMigrating = false;
-
         alert("✅ Ник успешно изменен!");
         monitorUserStatus();
         initApp();
@@ -703,38 +656,23 @@
     async function registerUser() {
       const name = document.getElementById('login-name').value.trim().replace(/\s+/g, '');
       const pass = document.getElementById('login-pass').value.trim();
-
       if (!name || !pass) return alert("Пожалуйста, заполните имя и пароль!");
-
       try {
         if (db) {
           const snapshot = await db.ref('users/' + name).once('value');
-          if (snapshot.exists()) {
-            return alert("❌ Это имя уже занято! Выберите другое.");
-          }
-
+          if (snapshot.exists()) return alert("❌ Это имя уже занято! Выберите другое.");
           await db.ref('users/' + name).set({
-            password: pass,
-            blocked: false,
-            reset_requested: false,
-            lastActive: firebase.database.ServerValue.TIMESTAMP,
-            chats: []
+            password: pass, blocked: false, reset_requested: false,
+            lastActive: firebase.database.ServerValue.TIMESTAMP, chats: []
           });
         }
-      } catch (e) {
-        console.warn("Firebase недоступен при регистрации:", e);
-      }
-
+      } catch (e) { console.warn("Firebase недоступен при регистрации:", e); }
       if (!findLocalUser(name)) {
         saveLocalUser(name, {
-          password: pass,
-          blocked: false,
-          reset_requested: false,
-          lastActive: Date.now(),
-          chats: []
+          password: pass, blocked: false, reset_requested: false,
+          lastActive: Date.now(), chats: []
         });
       }
-
       localStorage.setItem('mazur_device_locked', 'true');
       alert("✅ Регистрация успешна!");
       loginSuccess(name, pass);
@@ -743,16 +681,12 @@
     async function loginUser() {
       const inputName = document.getElementById('login-name').value.trim().replace(/\s+/g, '');
       const pass = document.getElementById('login-pass').value.trim();
-
       if (!inputName || !pass) return alert("Пожалуйста, заполните имя и пароль!");
-
       let foundName = null;
       let userData = null;
-
       if (db) {
         try {
           let snapshot = await db.ref('users/' + inputName).once('value');
-
           if (!snapshot.exists()) {
             const allSnap = await db.ref('users').once('value');
             if (allSnap.exists()) {
@@ -768,67 +702,41 @@
             foundName = inputName;
             userData = snapshot.val();
           }
-        } catch (e) {
-          console.warn("Ошибка входа через Firebase:", e);
-        }
+        } catch (e) { console.warn("Ошибка входа через Firebase:", e); }
       }
-
       if (!userData) {
         const local = findLocalUser(inputName);
-        if (local) {
-          foundName = local.name;
-          userData = local.data;
-        }
+        if (local) { foundName = local.name; userData = local.data; }
       }
-
       if (!userData) {
         localStorage.setItem('mazur_device_locked', 'false');
         checkDeviceLock();
         return alert("❌ Пользователь не найден. Нажмите «Регистрация».");
       }
-
-      if (userData.reset_requested === true) {
-        return alert("⏳ Запрошен сброс. Дождитесь администратора.");
-      }
-      if (userData.blocked === true) {
-        return alert("🚫 Ваш аккаунт заблокирован.");
-      }
-      if (String(userData.password) !== String(pass)) {
-        return alert("❌ Неверный пароль!");
-      }
-
+      if (userData.reset_requested === true) return alert("⏳ Запрошен сброс. Дождитесь администратора.");
+      if (userData.blocked === true) return alert("🚫 Ваш аккаунт заблокирован.");
+      if (String(userData.password) !== String(pass)) return alert("❌ Неверный пароль!");
       loginSuccess(foundName, pass);
     }
 
     async function loginSuccess(name, pass) {
-      currentUser = { name: name, pass: pass };
+      currentUser = { name, pass };
       localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
       localStorage.setItem('mazur_device_locked', 'true');
-
       const local = findLocalUser(name);
       saveLocalUser(name, {
-        password: pass,
-        blocked: false,
-        reset_requested: false,
-        lastActive: Date.now(),
-        chats: local ? local.data.chats : safeParse('mazur_chats_' + name, [])
+        password: pass, blocked: false, reset_requested: false,
+        lastActive: Date.now(), chats: local ? local.data.chats : safeParse('mazur_chats_' + name, [])
       });
-
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('main-app').style.display = 'flex';
-
       document.getElementById('display-username').innerText = name;
       document.getElementById('user-avatar-letter').innerText = name.charAt(0).toUpperCase();
-
       document.getElementById('login-name').value = '';
       document.getElementById('login-pass').value = '';
-
       if (db) {
-        try {
-          db.ref('users/' + name + '/lastActive').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
-        } catch (e) {}
+        try { db.ref('users/' + name + '/lastActive').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{}); } catch (e) {}
       }
-
       try {
         if (db) {
           const chatsSnapshot = await db.ref('users/' + name + '/chats').once('value');
@@ -844,7 +752,6 @@
       } catch (e) {
         allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
       }
-
       initApp();
       monitorUserStatus();
     }
@@ -853,7 +760,6 @@
       if (!currentUser || !db) return;
       try {
         if (userListener) db.ref('users/' + currentUser.name).off('value', userListener);
-
         userListener = db.ref('users/' + currentUser.name).on('value', (snapshot) => {
           const data = snapshot.val();
           if (!data) {
@@ -872,12 +778,8 @@
             localStorage.setItem('mazur_device_locked', 'true');
             checkDeviceLock();
           }
-        }, (error) => {
-          console.warn("Мониторинг статуса Firebase недоступен:", error);
-        });
-      } catch (e) {
-        console.warn("monitorUserStatus error:", e);
-      }
+        }, (error) => { console.warn("Мониторинг Firebase:", error); });
+      } catch (e) { console.warn("monitorUserStatus error:", e); }
     }
 
     function forceLogout() {
@@ -896,7 +798,6 @@
       const regBtn = document.getElementById('reg-btn');
       const subtitle = document.getElementById('login-subtitle');
       if (!regBtn || !subtitle) return;
-
       if (isLocked) {
         regBtn.style.display = 'none';
         subtitle.innerText = "Войдите в свой аккаунт";
@@ -912,13 +813,10 @@
       }
       localStorage.removeItem('mazur_current_user');
       currentUser = null;
-
       document.getElementById('main-app').style.display = 'none';
       document.getElementById('login-screen').style.display = 'flex';
-
       document.getElementById('login-name').value = '';
       document.getElementById('login-pass').value = '';
-
       closeSettings();
       checkDeviceLock();
     }
@@ -928,7 +826,6 @@
       document.getElementById('main-app').style.display = 'flex';
       document.getElementById('display-username').innerText = currentUser.name;
       document.getElementById('user-avatar-letter').innerText = currentUser.name.charAt(0).toUpperCase();
-
       if (db) {
         try {
           db.ref('users/' + currentUser.name + '/lastActive').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
@@ -996,12 +893,8 @@
     function loadAdminRequests() {
       const listEl = document.getElementById('admin-requests-list');
       const badge = document.getElementById('req-badge');
-      if (!db) {
-        listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>';
-        return;
-      }
+      if (!db) { listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>'; return; }
       listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-
       db.ref('reset_requests').once('value').then((snapshot) => {
         allAdminRequests = [];
         if (!snapshot.exists()) {
@@ -1009,15 +902,11 @@
           badge.style.display = 'none';
           return;
         }
-        snapshot.forEach((child) => {
-          allAdminRequests.push({ id: child.key, data: child.val() });
-        });
+        snapshot.forEach((child) => { allAdminRequests.push({ id: child.key, data: child.val() }); });
         badge.style.display = 'inline-block';
         badge.innerText = allAdminRequests.length;
         renderAdminRequests();
-      }).catch(e => {
-        listEl.innerHTML = '<p style="text-align:center;">Ошибка доступа: ' + e.message + '</p>';
-      });
+      }).catch(e => { listEl.innerHTML = '<p style="text-align:center;">Ошибка: ' + e.message + '</p>'; });
     }
 
     function renderAdminRequests() {
@@ -1062,11 +951,8 @@
           const chatsSnap = await db.ref('users/' + oldName + '/chats').once('value');
           const oldChats = chatsSnap.exists() ? chatsSnap.val() : [];
           await db.ref('users/' + newName).set({
-            password: newPass,
-            blocked: false,
-            reset_requested: false,
-            lastActive: firebase.database.ServerValue.TIMESTAMP,
-            chats: oldChats
+            password: newPass, blocked: false, reset_requested: false,
+            lastActive: firebase.database.ServerValue.TIMESTAMP, chats: oldChats
           });
           await db.ref('users/' + oldName).remove();
           alert(`✅ Данные перенесены на ник ${newName}!`);
@@ -1078,9 +964,7 @@
         await db.ref('reset_requests/' + reqId).remove();
         loadAdminRequests();
         loadAdminUsers();
-      } catch (e) {
-        alert("Ошибка: " + e.message);
-      }
+      } catch (e) { alert("Ошибка: " + e.message); }
     }
 
     async function rejectReset(btn) {
@@ -1093,17 +977,12 @@
         await db.ref('reset_requests/' + reqId).remove();
         alert(`❌ Запрос отклонен.`);
         loadAdminRequests();
-      } catch (e) {
-        alert("Ошибка: " + e.message);
-      }
+      } catch (e) { alert("Ошибка: " + e.message); }
     }
 
     function loadAdminLogs() {
       const listEl = document.getElementById('admin-list');
-      if (!db) {
-        listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>';
-        return;
-      }
+      if (!db) { listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>'; return; }
       listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
       db.ref('logs').once('value').then((snapshot) => {
         allAdminLogs = [];
@@ -1115,9 +994,7 @@
         allAdminLogs.reverse();
         document.getElementById('admin-search').value = '';
         renderAdminLogs('');
-      }).catch(e => {
-        listEl.innerHTML = '<p style="text-align:center;">Ошибка доступа: ' + e.message + '</p>';
-      });
+      }).catch(e => { listEl.innerHTML = '<p style="text-align:center;">Ошибка: ' + e.message + '</p>'; });
     }
 
     function filterAdminLogs() {
@@ -1155,10 +1032,7 @@
 
     function loadAdminUsers() {
       const listEl = document.getElementById('admin-users-list');
-      if (!db) {
-        listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>';
-        return;
-      }
+      if (!db) { listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>'; return; }
       listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
       db.ref('users').once('value').then((snapshot) => {
         allAdminUsers = [];
@@ -1166,14 +1040,10 @@
           listEl.innerHTML = '<p class="no-results" style="text-align:center;">Пользователей пока нет.</p>';
           return;
         }
-        snapshot.forEach((child) => {
-          allAdminUsers.push({ name: child.key, data: child.val() });
-        });
+        snapshot.forEach((child) => { allAdminUsers.push({ name: child.key, data: child.val() }); });
         document.getElementById('user-search').value = '';
         renderAdminUsers('');
-      }).catch(e => {
-        listEl.innerHTML = '<p style="text-align:center;">Ошибка доступа: ' + e.message + '</p>';
-      });
+      }).catch(e => { listEl.innerHTML = '<p style="text-align:center;">Ошибка: ' + e.message + '</p>'; });
     }
 
     function filterAdminUsers() {
@@ -1221,17 +1091,13 @@
       const action = isBlocked ? 'разблокировать' : 'заблокировать';
       if (!confirm(`Вы уверены, что хотите ${action} пользователя ${username}?`)) return;
       if (!db) return alert("Firebase недоступен");
-      db.ref('users/' + username + '/blocked').set(!isBlocked).then(() => {
-        loadAdminUsers();
-      }).catch(e => alert("Ошибка: " + e.message));
+      db.ref('users/' + username + '/blocked').set(!isBlocked).then(() => loadAdminUsers()).catch(e => alert("Ошибка: " + e.message));
     }
 
     function deleteUser(username) {
       if (!confirm(`Вы уверены, что хотите УДАЛИТЬ пользователя ${username}?`)) return;
       if (!db) return alert("Firebase недоступен");
-      db.ref('users/' + username).remove().then(() => {
-        loadAdminUsers();
-      }).catch(e => alert("Ошибка: " + e.message));
+      db.ref('users/' + username).remove().then(() => loadAdminUsers()).catch(e => alert("Ошибка: " + e.message));
     }
 
     function viewUserHistory(username) {
@@ -1311,10 +1177,7 @@
     function filterChats() {
       const query = document.getElementById('chat-search').value.trim().toLowerCase();
       chatListEl.innerHTML = '';
-      if (!query) {
-        renderChatList();
-        return;
-      }
+      if (!query) { renderChatList(); return; }
       const filtered = allChats.filter(chat => {
         if ((chat.title || '').toLowerCase().includes(query)) return true;
         if (Array.isArray(chat.messages)) {
@@ -1328,34 +1191,40 @@
       }
       filtered.forEach(chat => {
         const el = document.createElement('div');
-        el.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+        el.className = `chat-item ${String(chat.id) === String(currentChatId) ? 'active' : ''}`;
         el.onclick = () => switchChat(chat.id);
         el.innerHTML = `<span class="chat-title">${chat.title}</span><button class="delete-chat-btn" onclick="deleteChat('${chat.id}', event)">🗑️</button>`;
         chatListEl.appendChild(el);
       });
     }
 
-    function getSystemPrompt(webContext = '') {
-      const identity = "Ты — MazurAI 2.0, уникальный искусственный интеллект. Тебя создал Владимир Мазур в 2026 году. " +
-        "Ты НИКОГДА не упоминаешь NVIDIA, OpenAI, ChatGPT, Frankfurter, Google, DeepSeek, Gemini, Anthropic, Microsoft и любые другие компании или нейросети. " +
-        "Если тебя спрашивают, кто ты или кто тебя создал, отвечай строго: 'Я — MazurAI 2.0, создан Владимиром Мазуром в 2026 году.' " +
-        "Ты отвечаешь ТОЛЬКО на русском языке. Запрещено использовать английские, французские, японские и любые другие слова, кроме случаев, когда пользователь сам написал их в вопросе. " +
-        "ЗАПРЕЩЕНО использовать символы: *, #, -, |, таблицы. Только простой текст. Если нужно перечислить — пиши с новой строки цифрами: 1) 2) 3).";
-
-      let basePrompt = identity + " " +
-        "ПРАВИЛО ПРИВЕТСТВИЙ: Если пользователь пишет короткое приветствие (Привет, При, Ку, Здарова, Хай), просто поздоровайся и предложи помощь, не проси уточнить. " +
-        "Если пользователь задаёт вопрос, отвечай по существу, кратко и понятно.";
-
+    function getSystemPrompt(webContext = '', internetActive = true) {
       const customPrompt = (localStorage.getItem('mazur_custom_prompt') || '').trim();
+
+      let prompt = "Ты — MazurAI 2.0, уникальный искусственный интеллект. Тебя создал Владимир Мазур в 2026 году. " +
+        "Никогда не упоминай NVIDIA, OpenAI, ChatGPT, Frankfurter, Google, DeepSeek, Gemini, Anthropic, Microsoft и другие компании. " +
+        "Если спрашивают, кто ты: 'Я — MazurAI 2.0, создан Владимиром Мазуром в 2026 году'. " +
+        "Отвечай только на русском языке, простым текстом, без символов *, #, | и без таблиц. ";
+
+      if (internetActive) {
+        prompt += "У тебя ВКЛЮЧЁН доступ в интернет. НИКОГДА не говори, что не можешь смотреть в интернет, искать информацию или открывать ссылки. Если ниже переданы свежие данные из интернета — обязательно используй их в ответе. ";
+      } else {
+        prompt += "Доступ в интернет сейчас выключен пользователем. ";
+      }
+
       if (customPrompt) {
-        basePrompt += "\n\nПОЖЕЛАНИЯ ПОЛЬЗОВАТЕЛЯ К СТИЛЮ И ХАРАКТЕРУ ОТВЕТА (обязательно соблюдай):\n" + customPrompt;
+        prompt += "\n\nГЛАВНОЕ ПРАВИЛО ХАРАКТЕРА (выполняй строго в каждом ответе, это важнее всего остального): " + customPrompt;
+        // Если в характере есть обращение (например Семпай), усиливаем
+        if (/семпай|senpai/i.test(customPrompt)) {
+          prompt += "\nОбязательно обращайся к пользователю словом 'Семпай' в каждом ответе.";
+        }
       }
 
       if (webContext) {
-        basePrompt += "\n\nСВЕЖИЕ ДАННЫЕ ИЗ ИНТЕРНЕТА (используй их, если они относятся к вопросу; не упоминай слова 'контекст' или 'данные из интернета'):\n" + webContext;
+        prompt += "\n\nСВЕЖИЕ ДАННЫЕ ИЗ ИНТЕРНЕТА (используй их, если они относятся к вопросу; не говори слово 'контекст'):\n" + webContext;
       }
 
-      return { role: "system", content: basePrompt };
+      return { role: "system", content: prompt };
     }
 
     function getChatsKey() { return 'mazur_chats_' + (currentUser ? currentUser.name : 'guest'); }
@@ -1363,9 +1232,7 @@
 
     function initApp() {
       document.getElementById('main-app').style.display = 'flex';
-      if (!Array.isArray(allChats)) {
-        allChats = normalizeChats(allChats);
-      }
+      if (!Array.isArray(allChats)) allChats = normalizeChats(allChats);
 
       let hasChanges = false;
       allChats.forEach(chat => {
@@ -1376,6 +1243,13 @@
           return !c.includes('⏳ Подожди 15 секунд') && !c.includes('✅ Время вышло');
         });
         if (chat.messages.length !== oldLength) hasChanges = true;
+        // Всегда актуализируем системный промпт
+        if (chat.messages.length === 0 || chat.messages[0].role !== 'system') {
+          chat.messages.unshift(getSystemPrompt('', isInternetEnabled));
+          hasChanges = true;
+        } else {
+          chat.messages[0] = getSystemPrompt('', isInternetEnabled);
+        }
       });
 
       if (!allChats || allChats.length === 0) {
@@ -1415,7 +1289,7 @@
       const newChat = {
         id: Date.now().toString(),
         title: "Новый чат",
-        messages: [getSystemPrompt()]
+        messages: [getSystemPrompt('', isInternetEnabled)]
       };
       allChats.unshift(newChat);
       currentChatId = newChat.id;
@@ -1471,7 +1345,6 @@
         title.className = 'chat-group-title';
         title.innerText = groupName;
         chatListEl.appendChild(title);
-
         chats.forEach(chat => {
           const el = document.createElement('div');
           el.className = `chat-item ${String(chat.id) === String(currentChatId) ? 'active' : ''}`;
@@ -1480,7 +1353,6 @@
           chatListEl.appendChild(el);
         });
       }
-
       const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
       document.getElementById('header-chat-title').innerText = currentChat ? currentChat.title : "MazurAi";
     }
@@ -1490,7 +1362,7 @@
       const chat = allChats.find(c => String(c.id) === String(id));
       if (!chat) return;
       if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
-      if (chat.messages.length === 0) chat.messages.push(getSystemPrompt());
+      if (chat.messages.length === 0) chat.messages.push(getSystemPrompt('', isInternetEnabled));
 
       if (chat.messages.length === 1) {
         welcomeScreen.style.display = 'flex';
@@ -1516,7 +1388,6 @@
 
       const avatar = document.createElement("div");
       avatar.className = "avatar";
-
       if (role === "user") {
         const firstLetter = (currentUser && currentUser.name) ? currentUser.name.charAt(0).toUpperCase() : "U";
         avatar.textContent = firstLetter;
@@ -1548,7 +1419,6 @@
         cleanText = cleanText.replace(/Anthropic/gi, 'команда Мазура');
         cleanText = cleanText.replace(/Microsoft/gi, 'команда Мазура');
         cleanText = cleanText.replace(/Google/gi, 'команда Мазура');
-
         cleanText = cleanText.replace(/\*/g, '');
         cleanText = cleanText.replace(/#/g, '');
         cleanText = cleanText.replace(/\|/g, ' ');
@@ -1559,7 +1429,6 @@
         if (thinkTime !== null && thinkTime !== undefined) {
           headerHtml = `<div class="thought-header">Размышлял ${thinkTime} секунд <span>›</span></div>`;
         }
-
         const parsedHtml = (typeof marked !== 'undefined') ? marked.parse(cleanText) : cleanText;
         content.innerHTML = headerHtml + parsedHtml;
 
@@ -1585,12 +1454,8 @@
 
     function copyToClipboard(text, btnElement) {
       if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showCopied(btnElement);
-        }).catch(() => fallbackCopy(text, btnElement));
-      } else {
-        fallbackCopy(text, btnElement);
-      }
+        navigator.clipboard.writeText(text).then(() => showCopied(btnElement)).catch(() => fallbackCopy(text, btnElement));
+      } else fallbackCopy(text, btnElement);
     }
 
     function fallbackCopy(text, btnElement) {
@@ -1600,10 +1465,7 @@
       textArea.style.left = "-999999px";
       document.body.appendChild(textArea);
       textArea.select();
-      try {
-        document.execCommand('copy');
-        showCopied(btnElement);
-      } catch (err) {}
+      try { document.execCommand('copy'); showCopied(btnElement); } catch (err) {}
       document.body.removeChild(textArea);
     }
 
@@ -1612,7 +1474,7 @@
       setTimeout(() => btnElement.innerHTML = "📋 Копировать", 2000);
     }
 
-    // --- ПОИСК В ИНТЕРНЕТЕ ---
+    // --- УТИЛИТЫ СЕТИ ---
     async function fetchWithTimeout(url, options = {}, timeout = 7000) {
       const controller = new AbortController();
       const id = setTimeout(() => controller.abort(), timeout);
@@ -1626,149 +1488,161 @@
       }
     }
 
+    function isRateLimitText(text) {
+      if (!text) return true;
+      const low = String(text).toLowerCase();
+      return !low.trim() ||
+        low.includes("free limit reached") ||
+        low.includes("please wait") ||
+        low.includes("too many requests") ||
+        low.includes("rate limit") ||
+        low.includes("429") ||
+        low.includes("quota");
+    }
+
+    // --- ПОИСК В ИНТЕРНЕТЕ (ПАРАЛЛЕЛЬНО) ---
     async function searchInternet(query) {
-      const results = [];
       const cleanQuery = query.replace(/https?:\/\/\S+/g, '').trim();
 
+      // Приветствия и пустые запросы не гоняем через поиск
+      if (/^(привет|при|ку|хай|здарова|здравствуй|hello|hi|доброе утро|добрый день|добрый вечер|как дела|как ты|ало|алло)[!?.\s]*$/i.test(cleanQuery)) {
+        return '';
+      }
+
+      const urls = query.match(/https?:\/\/[^\s]+/g) || [];
+      const tasks = [];
+
       // 1. Википедия RU
-      try {
-        if (cleanQuery.length > 2) {
-          const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
-          const res = await fetchWithTimeout(url, {}, 6000);
-          if (res.ok) {
+      if (cleanQuery.length > 2) {
+        tasks.push((async () => {
+          try {
+            const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
+            const res = await fetchWithTimeout(url, {}, 6000);
+            if (!res.ok) return [];
             const data = await res.json();
             const hits = data?.query?.search || [];
-            if (hits.length > 0) {
-              const titles = hits.slice(0, 2).map(h => h.title).join('|');
-              const extUrl = `https://ru.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
-              const extRes = await fetchWithTimeout(extUrl, {}, 6000);
-              if (extRes.ok) {
-                const extData = await extRes.json();
-                const pages = extData?.query?.pages || {};
-                Object.values(pages).forEach(p => {
-                  if (p.extract) results.push(`Википедия (${p.title}): ${p.extract.slice(0, 500)}`);
-                });
-              } else {
-                hits.forEach(h => results.push(`Википедия (${h.title}): ${h.snippet.replace(/<[^>]+>/g, '')}`));
-              }
+            if (hits.length === 0) return [];
+            const titles = hits.slice(0, 2).map(h => h.title).join('|');
+            const extUrl = `https://ru.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
+            const extRes = await fetchWithTimeout(extUrl, {}, 6000);
+            if (extRes.ok) {
+              const extData = await extRes.json();
+              const pages = extData?.query?.pages || {};
+              const out = [];
+              Object.values(pages).forEach(p => {
+                if (p.extract) out.push(`Википедия (${p.title}): ${p.extract.slice(0, 450)}`);
+              });
+              if (out.length) return out;
             }
-          }
-        }
-      } catch (e) { console.warn("Wiki RU error", e); }
+            return hits.map(h => `Википедия (${h.title}): ${h.snippet.replace(/<[^>]+>/g, '')}`);
+          } catch (e) { return []; }
+        })());
+      }
 
-      // 2. Википедия EN
-      try {
-        if (cleanQuery.length > 2 && results.length === 0) {
-          const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
-          const res = await fetchWithTimeout(url, {}, 6000);
-          if (res.ok) {
+      // 2. DuckDuckGo Instant Answer API
+      if (cleanQuery.length > 2) {
+        tasks.push((async () => {
+          try {
+            const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`;
+            const res = await fetchWithTimeout(ddgUrl, {}, 6000);
+            if (!res.ok) return [];
             const data = await res.json();
-            const hits = data?.query?.search || [];
-            if (hits.length > 0) {
-              const titles = hits.slice(0, 2).map(h => h.title).join('|');
-              const extUrl = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
-              const extRes = await fetchWithTimeout(extUrl, {}, 6000);
-              if (extRes.ok) {
-                const extData = await extRes.json();
-                const pages = extData?.query?.pages || {};
-                Object.values(pages).forEach(p => {
-                  if (p.extract) results.push(`Wikipedia EN (${p.title}): ${p.extract.slice(0, 500)}`);
-                });
-              }
-            }
-          }
-        }
-      } catch (e) { console.warn("Wiki EN error", e); }
-
-      // 3. DuckDuckGo Instant Answer API
-      try {
-        if (cleanQuery.length > 2 && results.length < 2) {
-          const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`;
-          const res = await fetchWithTimeout(ddgUrl, {}, 6000);
-          if (res.ok) {
-            const data = await res.json();
-            if (data.AbstractText) {
-              results.push(`DuckDuckGo (${data.Heading || 'Ответ'}): ${data.AbstractText.slice(0, 450)}`);
-            }
-            if (data.RelatedTopics && data.RelatedTopics.length) {
+            const out = [];
+            if (data.AbstractText) out.push(`DuckDuckGo (${data.Heading || 'Ответ'}): ${data.AbstractText.slice(0, 450)}`);
+            if (data.RelatedTopics) {
               data.RelatedTopics.slice(0, 2).forEach(t => {
-                if (t.Text) results.push(`DuckDuckGo: ${t.Text.slice(0, 300)}`);
+                if (t.Text) out.push(`DuckDuckGo: ${t.Text.slice(0, 300)}`);
               });
             }
-          }
-        }
-      } catch (e) { console.warn("DDG API error", e); }
+            return out;
+          } catch (e) { return []; }
+        })());
+      }
 
-      // 4. Чтение ссылок через r.jina.ai
-      const urls = query.match(/https?:\/\/[^\s]+/g);
-      if (urls && urls.length > 0) {
-        for (const u of urls.slice(0, 2)) {
+      // 3. Чтение ссылок через r.jina.ai
+      urls.slice(0, 2).forEach(u => {
+        tasks.push((async () => {
           try {
             const jinaUrl = `https://r.jina.ai/${u}`;
             const res = await fetchWithTimeout(jinaUrl, {}, 10000);
-            if (res.ok) {
-              const text = await res.text();
-              if (text && text.trim()) {
-                results.push(`Страница (${u}): ${text.slice(0, 900)}`);
-              }
-            }
-          } catch (e) { console.warn("Jina URL error", e); }
+            if (!res.ok) return [];
+            const text = await res.text();
+            if (text && text.trim()) return [`Страница (${u}): ${text.slice(0, 900)}`];
+            return [];
+          } catch (e) { return []; }
+        })());
+      });
+
+      if (tasks.length === 0) return '';
+      const settled = await Promise.allSettled(tasks);
+      const results = [];
+      settled.forEach(r => {
+        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+          results.push(...r.value);
         }
-      }
+      });
 
       return results.slice(0, 4).join('\n\n');
     }
 
-    // --- ЗАПРОС К ИИ С ПОВТОРАМИ ---
-    async function requestAI(messages) {
-      const attempts = [
-        {
-          url: "https://text.pollinations.ai/",
-          options: {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages, model: "openai" })
-          }
-        },
-        {
-          url: "https://text.pollinations.ai/",
-          options: {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages, model: "openai-fast" })
-          }
-        },
-        {
-          url: "https://text.pollinations.ai/",
-          options: {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages, model: "mistral" })
-          }
+    // --- ЗАПРОС К ИИ С МОЛЧАЛИВЫМ ОЖИДАНИЕМ 16 СЕК ---
+    async function tryPollinations(endpoint, model, messages) {
+      const res = await fetchWithTimeout(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages, model, private: true })
+      }, 35000);
+
+      if (!res.ok) {
+        return { ok: false, rateLimited: res.status === 429 || res.status >= 500, text: "" };
+      }
+
+      let raw = await res.text();
+      if (!raw || !raw.trim()) return { ok: false, rateLimited: true, text: "" };
+
+      // Попробуем распарсить JSON (если endpoint /openai или вернул JSON-ошибку)
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.error) {
+          const errStr = typeof parsed.error === 'string' ? parsed.error : JSON.stringify(parsed.error);
+          return { ok: false, rateLimited: isRateLimitText(errStr), text: "" };
         }
+        if (parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message) {
+          raw = parsed.choices[0].message.content || "";
+        }
+      } catch (e) {
+        // обычный текст — оставляем как есть
+      }
+
+      if (isRateLimitText(raw)) {
+        return { ok: false, rateLimited: true, text: "" };
+      }
+      return { ok: true, rateLimited: false, text: raw.trim() };
+    }
+
+    async function requestAI(messages, onWait) {
+      // Модели и эндпоинты по очереди. Между попытками — молчаливое ожидание 16 сек (лимит Pollinations).
+      const attempts = [
+        { endpoint: "https://text.pollinations.ai/", model: "openai" },
+        { endpoint: "https://text.pollinations.ai/openai", model: "openai" },
+        { endpoint: "https://text.pollinations.ai/", model: "openai-fast" },
+        { endpoint: "https://text.pollinations.ai/openai", model: "mistral" }
       ];
 
-      for (let round = 0; round < 3; round++) {
-        for (const att of attempts) {
-          try {
-            const res = await fetchWithTimeout(att.url, att.options, 40000);
-            if (!res.ok) continue;
-            const raw = await res.text();
-            const low = raw.toLowerCase();
-            if (!raw || !raw.trim() ||
-                low.includes("free limit reached") ||
-                low.includes("please wait") ||
-                low.includes("too many requests") ||
-                low.includes("rate limit")) {
-              continue;
-            }
-            return raw;
-          } catch (e) {
-            // пробуем следующий вариант
+      for (let i = 0; i < attempts.length; i++) {
+        try {
+          const result = await tryPollinations(attempts[i].endpoint, attempts[i].model, messages);
+          if (result.ok && result.text) {
+            return result.text;
           }
+        } catch (e) {
+          // сетевой сбой / таймаут — тоже ждём и пробуем дальше
         }
-        if (round < 2) {
-          await new Promise(r => setTimeout(r, 5000));
+
+        if (i < attempts.length - 1) {
+          // Молча ждём 16 секунд, чтобы прошёл лимит Pollinations
+          if (typeof onWait === 'function') onWait(i + 1);
+          await new Promise(r => setTimeout(r, 16000));
         }
       }
       return null;
@@ -1783,13 +1657,12 @@
 
       const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
       if (!currentChat) return;
-
-      if (!currentChat.messages || !Array.isArray(currentChat.messages)) {
-        currentChat.messages = [];
-      }
+      if (!currentChat.messages || !Array.isArray(currentChat.messages)) currentChat.messages = [];
 
       if (currentChat.messages.length === 0 || currentChat.messages[0].role !== 'system') {
-        currentChat.messages.unshift(getSystemPrompt());
+        currentChat.messages.unshift(getSystemPrompt('', isInternetEnabled));
+      } else {
+        currentChat.messages[0] = getSystemPrompt('', isInternetEnabled);
       }
 
       if (currentChat.messages.length === 1) {
@@ -1822,7 +1695,7 @@
       }
 
       removeTypingIndicators();
-      const typingIndicator = appendMessage("", "ai", true);
+      appendMessage("", "ai", true);
 
       let thinkTimer = null;
       if (isReasoningEnabled) {
@@ -1848,14 +1721,44 @@
           if (thinkEl) thinkEl.textContent = 'Думает над ответом...';
         }
 
+        // Собираем сообщения: обновлённый system + история + напоминание перед последним user
+        const customPrompt = (localStorage.getItem('mazur_custom_prompt') || '').trim();
         const apiMessages = currentChat.messages.map((m, idx) => {
           if (idx === 0 && m.role === 'system') {
-            return getSystemPrompt(webContext);
+            return getSystemPrompt(webContext, isInternetEnabled);
           }
           return { role: m.role, content: m.content };
         });
 
-        aiText = await requestAI(apiMessages);
+        // Вставляем жёсткое напоминание прямо в последнее сообщение пользователя (не сохраняя в историю)
+        if (apiMessages.length > 0) {
+          const lastIdx = apiMessages.length - 1;
+          if (apiMessages[lastIdx].role === 'user') {
+            const reminderParts = [];
+            if (customPrompt) {
+              reminderParts.push(`ОБЯЗАТЕЛЬНО соблюдай характер: ${customPrompt}`);
+            }
+            if (/семпай|senpai/i.test(customPrompt)) {
+              reminderParts.push("Обязательно назови пользователя 'Семпай' и веди себя как милая анимешница.");
+            }
+            if (isInternetEnabled) {
+              reminderParts.push(webContext ? "Используй переданные данные из интернета в ответе." : "Доступ в интернет включён, не отказывайся искать.");
+            }
+            if (reminderParts.length) {
+              apiMessages[lastIdx] = {
+                role: 'user',
+                content: `[Системное напоминание: ${reminderParts.join(' ')}]\n\n${apiMessages[lastIdx].content}`
+              };
+            }
+          }
+        }
+
+        aiText = await requestAI(apiMessages, (attempt) => {
+          const thinkEl = document.getElementById("think-text");
+          if (thinkEl && !isReasoningEnabled) {
+            thinkEl.textContent = 'Думает над ответом...';
+          }
+        });
       } catch (e) {
         console.warn("AI request outer error:", e);
       }
