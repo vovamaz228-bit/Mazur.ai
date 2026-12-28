@@ -1,1820 +1,1397 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>MazurAi</title>
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#212121">
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>MazurAi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#212121">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+<style>
+:root, body[data-theme="light"] {
+  --bg: #f5f6f8; --card: #ffffff; --sidebar-bg: #ffffff;
+  --panel: #f1f2f6; --border: #e4e4e7;
+  --text: #1a1a1a; --text-muted: #6b7280;
+  --accent: #2563eb; --active-chat-bg: #e8f0fe; --user-bg: #f1f2f6;
+  --shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+body[data-theme="dark"] {
+  --bg: #101114; --card: #1c1d22; --sidebar-bg: #1c1d22;
+  --panel: #2a2c33; --border: #3a3d45;
+  --text: #ececec; --text-muted: #9aa0a6;
+  --accent: #4b8bf5; --active-chat-bg: #1d3557; --user-bg: #2a2c33;
+  --shadow: 0 6px 20px rgba(0,0,0,0.35);
+}
+body[data-theme="nord"] {
+  --bg: #2e3440; --card: #3b4252; --sidebar-bg: #242933;
+  --panel: #3b4252; --border: #4c566a;
+  --text: #eceff4; --text-muted: #c5cfdf;
+  --accent: #88c0d0; --active-chat-bg: #434c5e; --user-bg: #434c5e;
+  --shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+body[data-theme="sepia"] {
+  --bg: #fdf6e3; --card: #fffaf0; --sidebar-bg: #f4ecd8;
+  --panel: #f0e6cf; --border: #d5c4a1;
+  --text: #433422; --text-muted: #7a6b58;
+  --accent: #b58900; --active-chat-bg: #fef3c7; --user-bg: #e6d7b8;
+  --shadow: 0 6px 20px rgba(67,52,34,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+html, body { height: 100%; width: 100%; overflow: hidden; background: var(--bg); }
+body { color: var(--text); height: 100dvh; display: flex; -webkit-font-smoothing: antialiased; background: var(--bg); font-size: 15px; }
 
-  <style>
-    :root, body[data-theme="light"] {
-      --bg: #ffffff; --sidebar-bg: #f9f9f9; --panel: #f4f4f5; --text: #1a1a1a;
-      --text-muted: #71717a; --border: #e4e4e7; --accent: #2563eb;
-      --active-chat-bg: #eff6ff; --user-bg: #f4f4f5;
-    }
-    body[data-theme="dark"] {
-      --bg: #212121; --sidebar-bg: #171717; --panel: #2f2f2f; --text: #ececec;
-      --text-muted: #9b9b9b; --border: #424242; --accent: #3b82f6;
-      --active-chat-bg: #1e3a8a; --user-bg: #2f2f2f;
-    }
-    body[data-theme="nord"] {
-      --bg: #2e3440; --sidebar-bg: #242933; --panel: #3b4252; --text: #eceff4;
-      --text-muted: #d8dee9; --border: #4c566a; --accent: #88c0d0;
-      --active-chat-bg: #434c5e; --user-bg: #434c5e;
-    }
-    body[data-theme="sepia"] {
-      --bg: #fdf6e3; --sidebar-bg: #f4ecd8; --panel: #f4ecd8; --text: #433422;
-      --text-muted: #7a6b58; --border: #d5c4a1; --accent: #b58900;
-      --active-chat-bg: #fef3c7; --user-bg: #e6d7b8;
-    }
+#login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+.login-box { background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 28px; border-radius: 26px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+.login-box h2 { font-size: 24px; font-weight: 600; }
+.input-group { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-bottom: 6px; }
+.login-box input { width: 100% !important; height: 50px !important; padding: 0 16px !important; border-radius: 16px !important; border: 1px solid var(--border) !important; background-color: var(--bg) !important; color: var(--text) !important; font-size: 16px !important; outline: none !important; }
+.login-box input:focus { border-color: var(--accent) !important; }
+.btn-group { display: flex; gap: 10px; margin-top: 4px; }
+.login-box button { flex: 1; padding: 13px; border-radius: 16px; border: 1px solid var(--border); font-weight: 600; font-size: 15px; cursor: pointer; }
+.btn-login { background: var(--text); color: var(--bg); border: none; }
+.btn-register { background: var(--panel); color: var(--text); }
+.forgot-btn { background: transparent !important; color: var(--text-muted) !important; font-size: 13px !important; border: none !important; cursor: pointer; padding: 5px !important; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    html, body { height: 100%; width: 100%; overflow: hidden; background-color: var(--bg); }
-    body { color: var(--text); height: 100dvh; display: flex; transition: background 0.3s, color 0.3s; -webkit-font-smoothing: antialiased; }
+#settings-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 15000; flex-direction: column; overflow-y: auto; }
+#settings-screen.open { display: flex; }
+.settings-topbar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 14px 16px; background: var(--bg); }
+.settings-back { position: absolute; left: 14px; width: 38px; height: 38px; border-radius: 50%; background: var(--panel); border: none; color: var(--text); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.settings-title { font-size: 18px; font-weight: 700; }
+.settings-content { padding: 0 16px 30px; max-width: 600px; margin: 0 auto; width: 100%; }
+.settings-label { font-size: 13px; color: var(--text-muted); margin: 16px 8px 8px; font-weight: 500; }
+.settings-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 12px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; cursor: pointer; border-bottom: 1px solid var(--border); gap: 12px; -webkit-tap-highlight-color: transparent; }
+.settings-row:last-child { border-bottom: none; }
+.settings-row-left { display: flex; align-items: center; gap: 12px; }
+.settings-row-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+.settings-row-icon svg { width: 22px; height: 22px; }
+.settings-row-title { font-size: 16px; font-weight: 500; }
+.settings-row-right { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 14px; }
+.settings-arrow { color: var(--text-muted); font-size: 18px; }
+.settings-panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.settings-panel input, .settings-panel select, .settings-panel textarea { width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; font-family: inherit; }
+.settings-panel textarea { resize: vertical; min-height: 80px; line-height: 1.45; }
+.settings-panel button { padding: 12px; border-radius: 16px; border: none; font-weight: 600; cursor: pointer; font-size: 15px; background: var(--text); color: var(--bg); }
+.model-option { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; }
+.model-option.active { border-color: var(--accent); background: var(--active-chat-bg); }
+.model-option-title { font-weight: 700; font-size: 15px; }
+.model-option-desc { font-size: 12px; color: var(--text-muted); line-height: 1.35; }
 
-    #login-screen { position: fixed; inset: 0; background: var(--bg); z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
-    .login-box { background: var(--bg); padding: 30px; border-radius: 24px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 15px; text-align: center; }
-    .login-box h2 { font-size: 24px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
-    .input-group { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-bottom: 15px; }
-    .login-box input { width: 100% !important; height: 52px !important; padding: 0 16px !important; border-radius: 12px !important; border: 1px solid var(--border) !important; background-color: var(--bg) !important; color: var(--text) !important; font-size: 16px !important; outline: none !important; transition: 0.2s; }
-    .login-box input:focus { border-color: var(--accent) !important; }
-    .btn-group { display: flex; gap: 10px; margin-top: 5px; }
-    .login-box button { flex: 1; padding: 14px; border-radius: 12px; border: none; color: white; font-weight: 500; font-size: 15px; cursor: pointer; transition: 0.2s; }
-    .btn-login { background: var(--text); }
-    .btn-register { background: var(--panel); color: var(--text); }
-    .forgot-btn { background: transparent !important; color: var(--text-muted) !important; font-size: 13px !important; border: none !important; cursor: pointer; padding: 5px !important; margin-top: 5px; }
-    .forgot-btn:hover { color: var(--text) !important; }
+#legal-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 16000; flex-direction: column; overflow-y: auto; }
+#legal-screen.open { display: flex; }
+.legal-content { padding: 16px 20px 40px; max-width: 700px; margin: 0 auto; line-height: 1.55; font-size: 15px; }
+.legal-content h2 { font-size: 18px; margin: 18px 0 8px; }
+.legal-content p { margin-bottom: 10px; }
 
-    #settings-modal, #reset-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 20000; align-items: center; justify-content: center; padding: 20px; }
-    .settings-box { background: var(--bg); border-radius: 24px; width: 100%; max-width: 420px; padding: 24px; display: flex; flex-direction: column; gap: 18px; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
-    .settings-box h3 { text-align: center; font-weight: 600; font-size: 20px; }
-    .settings-section { display: flex; flex-direction: column; gap: 10px; }
-    .settings-section h4 { font-size: 13px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
-    .settings-box input, .settings-box select, .settings-box textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); outline: none; font-size: 15px; font-family: inherit; }
-    .settings-box textarea { resize: vertical; min-height: 90px; line-height: 1.4; }
-    .settings-box button { padding: 12px; border-radius: 12px; border: none; font-weight: 500; cursor: pointer; transition: 0.2s; font-size: 15px; }
-    .btn-save { background: var(--text); color: var(--bg); }
-    .btn-close { background: var(--panel); color: var(--text); margin-top: 10px; }
-    .btn-danger { background: #fee2e2; color: #ef4444; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .preset-btn { background: var(--panel) !important; color: var(--text) !important; padding: 7px 10px !important; font-size: 12px !important; border-radius: 10px !important; }
+#main-app { display: flex; width: 100%; height: 100%; }
+#sidebar { width: 270px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; transition: transform 0.2s ease; position: fixed; top: 0; bottom: 0; left: 0; z-index: 1000; transform: translateX(-100%); }
+#sidebar.open { transform: translateX(0); }
+#overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+#overlay.show { opacity: 1; pointer-events: auto; }
+.sidebar-header { padding: 14px; }
+.new-chat-btn { width: 100%; padding: 12px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); }
+.search-container { padding: 0 14px 14px; }
+.search-container input { width: 100%; padding: 10px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--border); color: var(--text); outline: none; font-size: 14px; }
+.chat-list { flex: 1; overflow-y: auto; padding: 0 8px; display: flex; flex-direction: column; gap: 3px; }
+.chat-item { padding: 10px 12px; border-radius: 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; border: 1px solid transparent; }
+.chat-item.active { background: var(--active-chat-bg); color: var(--accent); font-weight: 600; border-color: var(--border); }
+.chat-title { overflow: hidden; text-overflow: ellipsis; flex: 1; pointer-events: none; }
+.delete-chat-btn { background: transparent; border: none; cursor: pointer; opacity: 0; font-size: 16px; color: var(--text-muted); }
+.chat-item:hover .delete-chat-btn { opacity: 1; }
+.sidebar-footer { padding: 12px 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.user-profile { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--text); }
+.user-avatar-icon { width: 30px; height: 30px; border-radius: 50%; background: var(--panel); border: 1px solid var(--border); color: var(--text); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.settings-icon-btn { background: var(--panel); border: 1px solid var(--border); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center; }
+.settings-icon-btn svg { width: 18px; height: 18px; }
+.main-content { flex: 1; display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; min-width: 0; }
+header { padding: 10px 14px; display: flex; align-items: center; gap: 12px; z-index: 10; background: var(--card); border-bottom: 1px solid var(--border); }
+.menu-btn, .new-chat-icon-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.menu-btn svg, .new-chat-icon-btn svg { width: 18px; height: 18px; }
+.chat-title-header { font-weight: 600; font-size: 16px; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#chat-container { flex: 1; display: flex; flex-direction: column; overflow-y: auto; position: relative; -webkit-overflow-scrolling: touch; }
+#welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; flex: 1; }
+#welcome-screen h1 { font-size: 23px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+#welcome-icon { font-size: 64px; line-height: 1; margin-bottom: 14px; }
+#messages { display: flex; flex-direction: column; gap: 18px; padding: 14px; max-width: 800px; margin: 0 auto; width: 100%; flex: 1; }
+.msg-wrapper { display: flex; gap: 12px; width: 100%; align-items: flex-start; }
+.msg-wrapper.user { flex-direction: row-reverse; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; border: 1px solid var(--border); background: var(--card); }
+.user .avatar { background: var(--panel); color: var(--text); font-size: 14px; font-weight: 700; }
+.ai .avatar { background: var(--active-chat-bg); color: var(--accent); }
+.msg-content { max-width: 85%; padding: 10px 16px; border-radius: 20px; font-size: 15px; line-height: 1.55; overflow-wrap: break-word; }
+.user .msg-content { background: var(--user-bg); border: 1px solid var(--border); color: var(--text); border-bottom-right-radius: 6px; }
+.ai .msg-content { background: var(--card); border: 1px solid var(--border); width: 100%; color: var(--text); padding: 10px 14px; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.msg-content img { max-width: 100%; border-radius: 14px; margin-top: 8px; display: block; }
+.thought-header { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); }
+.msg-content p { margin-bottom: 10px; }
+.msg-content p:last-child { margin-bottom: 0; }
+.copy-btn { display: inline-block; margin-top: 10px; padding: 6px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; color: var(--text-muted); font-size: 13px; cursor: pointer; font-weight: 500; }
+.thinking-container { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.typing-dots { display: inline-flex; flex-direction: row !important; gap: 4px; align-items: center; height: 20px; min-width: 26px; }
+.typing-dots span { display: inline-block; width: 6px; height: 6px; background-color: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; }
+.typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+.typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+.think-text { font-size: 14px; color: var(--text-muted); font-style: italic; }
 
-    #admin-panel { display: none; flex-direction: column; width: 100%; height: 100%; background: var(--bg); z-index: 9999; position: absolute; top: 0; left: 0; }
-    .admin-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-    .admin-btn { background: var(--panel); color: var(--text); border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 500; }
-    .admin-tabs { display: flex; gap: 10px; padding: 10px 20px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .admin-tab { padding: 8px 16px; cursor: pointer; border-radius: 20px; font-weight: 500; color: var(--text-muted); font-size: 14px; white-space: nowrap; position: relative; }
-    .admin-tab.active { background: var(--text); color: var(--bg); }
-    .admin-content { display: none; flex: 1; flex-direction: column; overflow-y: auto; padding: 20px; max-width: 800px; margin: 0 auto; width: 100%; }
-    .admin-content.active { display: flex; }
-    .admin-search-container { padding-bottom: 20px; }
-    #admin-search, #user-search { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
-    .admin-user-card { background: var(--panel); padding: 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
-    .admin-user-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .admin-user-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .admin-user-pass { font-size: 12px; color: var(--accent); background: rgba(37,99,235,0.1); padding: 2px 8px; border-radius: 6px; font-weight: 500; }
-    .status-active { color: #10b981; font-size: 12px; font-weight: 500; background: rgba(16,185,129,0.1); padding: 2px 8px; border-radius: 6px; }
-    .status-blocked { color: #ef4444; font-size: 12px; font-weight: 500; background: rgba(239,68,68,0.1); padding: 2px 8px; border-radius: 6px; }
-    .admin-user-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .user-action-btn { padding: 8px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; font-size: 13px; background: var(--bg); color: var(--text); border: 1px solid var(--border); transition: 0.2s; }
-    .user-action-btn:hover { background: var(--border); }
-    .btn-approve { background: #d1fae5; color: #065f46; border: none; }
-    .btn-reject { background: #fee2e2; color: #991b1b; border: none; }
-    .admin-msg { background: var(--panel); padding: 16px; border-radius: 12px; font-size: 14px; margin-bottom: 12px; }
-    .admin-msg .time { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.img-gen-card { display: flex; flex-direction: column; gap: 10px; }
+.img-gen-label { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.img-gen-canvas { width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 16px; background: var(--panel); display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; padding: 14px; align-items: center; justify-items: center; }
+.img-gen-canvas span { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); opacity: 0.2; animation: pulse 1.6s infinite ease-in-out; }
+@keyframes pulse { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.2); } }
 
-    #user-history-view { display: none; flex-direction: column; flex: 1; }
-    .back-btn { background: var(--panel); color: var(--text); border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; margin-bottom: 16px; font-weight: 500; width: fit-content; }
+.input-container { padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px; max-width: 800px; margin: 0 auto; width: 100%; flex-shrink: 0; }
+form.chat-form { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: 6px 10px; box-shadow: var(--shadow); }
+form.chat-form:focus-within { border-color: var(--accent); }
+.input-top-row { display: flex; align-items: center; gap: 6px; width: 100%; }
+.input-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.action-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 12px; border-radius: 20px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.action-btn.active { background: var(--active-chat-bg); border-color: var(--accent); color: var(--accent); }
+.action-btn svg { width: 16px; height: 16px; }
+.prompt-row { display: flex; align-items: center; gap: 8px; width: 100%; }
+input#prompt { flex: 1; background: transparent; border: none; color: var(--text); font-size: 16px; outline: none; padding: 6px 6px; min-width: 0; }
+input#prompt::placeholder { color: var(--text-muted); }
+button[type="submit"] { background: var(--text); color: var(--bg); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+button[type="submit"]:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
 
-    body.admin-mode #main-app { display: none; }
-    body.admin-mode #admin-panel { display: flex; }
-    body.admin-mode #login-screen { display: none; }
+@keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
 
-    #main-app { display: flex; width: 100%; height: 100%; background: var(--bg); }
-
-    #sidebar { width: 260px; background: var(--sidebar-bg); display: flex; flex-direction: column; transition: transform 0.3s ease; position: fixed; top: 0; bottom: 0; left: 0; z-index: 1000; transform: translateX(-100%); }
-    #sidebar.open { transform: translateX(0); }
-    #overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-    #overlay.show { opacity: 1; pointer-events: auto; }
-
-    .sidebar-header { padding: 16px; }
-    .new-chat-btn { width: 100%; padding: 12px 16px; background: transparent; border: 1px solid var(--border); border-radius: 12px; color: var(--text); font-size: 15px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: flex-start; gap: 10px; transition: 0.2s; }
-    .new-chat-btn:hover { background: var(--panel); }
-
-    .search-container { padding: 0 16px 16px 16px; }
-    .search-container input { width: 100%; padding: 10px 16px; border-radius: 10px; background: var(--bg); border: none; color: var(--text); outline: none; font-size: 14px; }
-    .search-container input::placeholder { color: var(--text-muted); }
-
-    .chat-list { flex: 1; overflow-y: auto; padding: 0 8px; display: flex; flex-direction: column; gap: 2px; }
-    .chat-group-title { font-size: 12px; color: var(--text-muted); padding: 16px 8px 8px 8px; font-weight: 500; }
-    .chat-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; transition: 0.2s; }
-    .chat-item:hover { background: var(--panel); }
-    .chat-item.active { background: var(--active-chat-bg); color: var(--accent); font-weight: 500; }
-    .chat-title { overflow: hidden; text-overflow: ellipsis; flex: 1; pointer-events: none; }
-    .delete-chat-btn { background: transparent; border: none; cursor: pointer; opacity: 0; font-size: 14px; color: var(--text-muted); }
-    .chat-item:hover .delete-chat-btn { opacity: 1; }
-    .chat-item.active .delete-chat-btn { color: var(--accent); }
-    .no-search-results { padding: 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
-
-    .sidebar-footer { padding: 16px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-    .user-profile { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; cursor: pointer; color: var(--text); }
-    .user-avatar-icon { width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 14px; }
-    .settings-icon-btn { background: transparent; border: none; font-size: 18px; cursor: pointer; color: var(--text-muted); transition: 0.2s; }
-    .settings-icon-btn:hover { color: var(--text); }
-
-    .main-content { flex: 1; display: flex; flex-direction: column; height: 100%; width: 100%; overflow: hidden; min-width: 0; }
-    header { padding: 16px 20px; display: flex; align-items: center; gap: 16px; z-index: 10; }
-    .menu-btn { background: transparent; border: none; color: var(--text); font-size: 20px; cursor: pointer; display: flex; padding: 4px; }
-    .chat-title-header { font-weight: 500; font-size: 16px; color: var(--text); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .new-chat-icon-btn { background: transparent; border: none; color: var(--text); font-size: 20px; cursor: pointer; display: flex; padding: 4px; transition: 0.2s; }
-    .new-chat-icon-btn:hover { color: var(--accent); }
-
-    #chat-container { flex: 1; display: flex; flex-direction: column; overflow-y: auto; position: relative; }
-    #welcome-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; flex: 1; }
-    #welcome-emoji { font-size: 60px; margin-bottom: 24px; line-height: 1; }
-    #welcome-screen h1 { font-size: 24px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
-
-    #messages { display: flex; flex-direction: column; gap: 24px; padding: 20px; max-width: 800px; margin: 0 auto; width: 100%; flex: 1; }
-
-    .msg-wrapper { display: flex; gap: 16px; width: 100%; animation: fadeIn 0.2s ease; align-items: flex-start; }
-    .msg-wrapper.user { flex-direction: row-reverse; }
-
-    .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-    .user .avatar { background: var(--panel); color: var(--text); font-size: 14px; font-weight: 600; }
-    .ai .avatar { background: var(--active-chat-bg); color: var(--accent); font-size: 22px; }
-
-    .msg-content { max-width: 85%; padding: 10px 18px; border-radius: 20px; font-size: 15px; line-height: 1.6; overflow-wrap: break-word; }
-    .user .msg-content { background: var(--user-bg); color: var(--text); border-bottom-right-radius: 4px; }
-    .ai .msg-content { background: transparent; width: 100%; color: var(--text); padding: 6px 0; }
-
-    .thought-header { font-size: 14px; color: var(--text-muted); margin-bottom: 8px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 4px 8px; border-radius: 8px; background: var(--panel); transition: background 0.2s; }
-    .thought-header:hover { background: var(--border); }
-    .thought-header span { font-size: 12px; margin-left: 2px; }
-
-    .msg-content p { margin-bottom: 12px; }
-    .msg-content p:last-child { margin-bottom: 0; }
-    .msg-content ul, .msg-content ol { margin-left: 20px; margin-bottom: 12px; }
-    .msg-content li { margin-bottom: 8px; }
-
-    .copy-btn { display: inline-block; margin-top: 12px; padding: 6px 12px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); font-size: 13px; cursor: pointer; transition: 0.2s; font-weight: 500; }
-    .copy-btn:hover { background: var(--panel); color: var(--text); }
-
-    .thinking-container { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
-    .typing-dots { display: inline-flex; flex-direction: row !important; gap: 4px; align-items: center; height: 20px; min-width: 26px; }
-    .typing-dots span { display: inline-block; width: 6px; height: 6px; background-color: var(--text-muted); border-radius: 50%; animation: bounce 1.4s infinite ease-in-out both; flex-shrink: 0; }
-    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
-    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
-    .think-text { font-size: 14px; color: var(--text-muted); font-style: italic; }
-
-    .input-container { padding: 16px 20px 24px 20px; max-width: 800px; margin: 0 auto; width: 100%; flex-shrink: 0; }
-    form.chat-form { display: flex; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 32px; padding: 8px 8px 8px 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); transition: 0.2s; }
-    form.chat-form:focus-within { border-color: var(--accent); box-shadow: 0 4px 20px rgba(37,99,235,0.1); }
-
-    .input-actions { display: flex; align-items: center; gap: 6px; margin-right: 8px; }
-    .action-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 10px; border-radius: 20px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s; font-weight: 500; white-space: nowrap; }
-    .action-btn.active { background: var(--active-chat-bg); border-color: var(--accent); color: var(--accent); }
-    .action-btn:hover { background: var(--panel); }
-
-    input#prompt { flex: 1; background: transparent; border: none; color: var(--text); font-size: 16px; outline: none; padding: 8px 0; min-width: 0; }
-    input#prompt::placeholder { color: var(--text-muted); }
-    input#prompt:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    button[type="submit"] { background: var(--text); color: var(--bg); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
-    button[type="submit"]:disabled { background: var(--border); color: var(--text-muted); cursor: not-allowed; }
-
-    #install-banner {
-      display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--bg); border: 1px solid var(--border); padding: 12px 16px; border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.2); z-index: 30000; align-items: center; gap: 10px; max-width: 92%;
-    }
-
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
-
-    @media (max-width: 600px) {
-      .action-btn { padding: 5px 8px; font-size: 12px; }
-      .input-actions { margin-right: 4px; gap: 4px; }
-      #install-banner { flex-wrap: wrap; justify-content: center; text-align: center; }
-    }
-    @media (min-width: 768px) {
-      #sidebar { position: static; transform: translateX(0); }
-      #overlay { display: none !important; }
-      .menu-btn { display: none; }
-    }
-  </style>
+@media (max-width: 600px) {
+  header { padding: 10px 12px; }
+  #messages { padding: 12px; gap: 14px; }
+  .msg-content { max-width: 92%; }
+  .input-container { padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px; }
+  form.chat-form { border-radius: 24px; padding: 6px 8px; }
+  .action-btn { padding: 5px 10px; font-size: 12px; }
+  button[type="submit"] { width: 36px; height: 36px; }
+}
+@media (min-width: 768px) {
+  #sidebar { position: static; transform: translateX(0); box-shadow: none; }
+  #overlay { display: none !important; }
+  .menu-btn { display: none; }
+  form.chat-form { flex-direction: row; flex-wrap: nowrap; align-items: center; padding: 6px 6px 6px 14px; border-radius: 34px; }
+  .input-top-row { display: contents; }
+  .input-actions { margin-right: 8px; flex-wrap: nowrap; }
+  .prompt-row { flex: 1; }
+}
+</style>
 </head>
 <body data-theme="light">
 
-  <div id="login-screen">
-    <div class="login-box">
-      <div style="font-size: 40px; margin-bottom: 10px;">🐳</div>
-      <h2>Вход в MazurAi</h2>
-      <p style="color: var(--text-muted); font-size: 14px;" id="login-subtitle">Войдите или создайте новый аккаунт</p>
-      <div class="input-group">
-        <input type="text" id="login-name" placeholder="Ваше имя" autocomplete="off">
-        <input type="password" id="login-pass" placeholder="Ваш пароль" autocomplete="off">
-      </div>
-      <div class="btn-group">
-        <button class="btn-login" onclick="loginUser()">Войти</button>
-        <button class="btn-register" id="reg-btn" onclick="registerUser()">Регистрация</button>
-      </div>
-      <button class="forgot-btn" onclick="openResetModal()">Забыли пароль или ник?</button>
+<div id="login-screen">
+  <div class="login-box">
+    <div style="font-size:60px;line-height:1;margin:0 auto 8px;">🐋</div>
+    <h2 id="t-login-title">Вход в MazurAi</h2>
+    <p style="color: var(--text-muted); font-size: 14px;" id="t-login-sub">Войдите или создайте новый аккаунт</p>
+    <div class="input-group">
+      <input type="text" id="login-name" placeholder="Ваше имя" autocomplete="off">
+      <input type="password" id="login-pass" placeholder="Ваш пароль" autocomplete="off">
+    </div>
+    <div class="btn-group">
+      <button class="btn-login" id="t-login-btn" onclick="loginUser()">Войти</button>
+      <button class="btn-register" id="t-reg-btn" onclick="registerUser()">Регистрация</button>
+    </div>
+    <button class="forgot-btn" id="t-forgot-btn" onclick="openResetModal()">Забыли пароль или ник?</button>
+  </div>
+</div>
+
+<div id="reset-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:20000; align-items:center; justify-content:center; padding:20px;">
+  <div class="settings-panel">
+    <h3 style="text-align:center; font-size:20px;">Восстановление</h3>
+    <input type="text" id="reset-name" placeholder="Старый ник">
+    <input type="text" id="reset-newname" placeholder="Новый ник (необязательно)">
+    <input type="password" id="reset-pass" placeholder="Новый пароль">
+    <div style="display:flex; gap:10px;">
+      <button onclick="submitResetRequest()" style="flex:1;">Отправить</button>
+      <button onclick="closeResetModal()" style="flex:1; background:var(--panel); color:var(--text);">Отмена</button>
     </div>
   </div>
+</div>
 
-  <div id="reset-modal">
-    <div class="settings-box">
-      <h3>Восстановление</h3>
-      <p style="color: var(--text-muted); font-size: 14px; text-align: center; margin-top: -10px;">Введите старый ник и новый пароль.</p>
-      <div class="settings-section" style="margin-top: 10px;">
-        <input type="text" id="reset-name" placeholder="Старый ник" autocomplete="off">
-        <input type="text" id="reset-newname" placeholder="Новый ник (необязательно)" autocomplete="off">
-        <input type="password" id="reset-pass" placeholder="Новый пароль" autocomplete="off">
-      </div>
-      <div class="btn-group" style="margin-top: 10px;">
-        <button class="btn-login" onclick="submitResetRequest()" style="background: var(--text); color: var(--bg);">Отправить</button>
-        <button class="btn-register" onclick="closeResetModal()" style="background: var(--panel); color: var(--text);">Отмена</button>
-      </div>
-    </div>
+<div id="settings-screen">
+  <div class="settings-topbar">
+    <button class="settings-back" onclick="closeSettings()">‹</button>
+    <div class="settings-title" id="t-settings-title">Настройки</div>
   </div>
+  <div class="settings-content">
 
-  <div id="settings-modal">
-    <div class="settings-box">
-      <h3>Настройки</h3>
-
-      <div class="settings-section">
-        <h4>Профиль</h4>
+    <div class="settings-label" id="t-profile-label">Профиль</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="togglePanel('profile-panel')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" stroke-linecap="round"/></svg></span>
+          <span class="settings-row-title" id="t-account">Настройки аккаунта</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-panel" id="profile-panel" style="display:none; margin:0; border:none; border-radius:0; border-top:1px solid var(--border);">
         <input type="text" id="set-nickname" placeholder="Новый никнейм">
-        <button class="btn-save" onclick="changeNickname()">Сменить ник</button>
-        <input type="password" id="set-password" placeholder="Новый пароль" style="margin-top: 8px;">
-        <button class="btn-save" onclick="changePassword()">Сменить пароль</button>
+        <button onclick="changeNickname()">Сменить ник</button>
+        <input type="password" id="set-password" placeholder="Новый пароль">
+        <button onclick="changePassword()">Сменить пароль</button>
       </div>
+      <div class="settings-row" onclick="togglePanel('data-panel')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5" stroke-linecap="round"/></svg></span>
+          <span class="settings-row-title" id="t-data">Управление данными</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-panel" id="data-panel" style="display:none; margin:0; border:none; border-radius:0; border-top:1px solid var(--border);">
+        <p style="font-size:13px; color:var(--text-muted);">Чаты и аккаунт сохраняются в вашем браузере и синхронизируются с Firebase.</p>
+        <p id="tokens-info" style="font-size:14px; font-weight:600;">Осталось токенов: —</p>
+        <button onclick="logout()" style="background:#fee2e2; color:#ef4444;">Выйти из аккаунта</button>
+      </div>
+    </div>
 
-      <div class="settings-section">
-        <h4>Внешний вид</h4>
-        <select id="set-theme" onchange="changeTheme(this.value)">
-          <option value="light">☀️ Светлая (Минимализм)</option>
-          <option value="dark">🌙 Тёмная</option>
-          <option value="nord">❄️ Северная</option>
-          <option value="sepia">📜 Сепия</option>
+    <div class="settings-label" id="t-app-label">Приложение</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="togglePanel('lang-panel')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+          <span class="settings-row-title" id="t-lang">Язык</span>
+        </div>
+        <div class="settings-row-right"><span id="lang-label">Русский</span><span class="settings-arrow">›</span></div>
+      </div>
+      <div class="settings-panel" id="lang-panel" style="display:none; margin:0; border:none; border-radius:0; border-top:1px solid var(--border);">
+        <select id="set-lang" onchange="changeLang(this.value)">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
         </select>
       </div>
-
-      <div class="settings-section">
-        <h4>Характер ИИ (инструкция)</h4>
-        <div class="preset-row">
-          <button type="button" class="preset-btn" onclick="applyPreset('anime')">🌸 Аниме-тян (Семпай)</button>
-          <button type="button" class="preset-btn" onclick="applyPreset('smart')">🧠 Умная и краткая</button>
-          <button type="button" class="preset-btn" onclick="applyPreset('friend')">😎 Дружелюбный бро</button>
-          <button type="button" class="preset-btn" onclick="applyPreset('clear')">🧹 Очистить</button>
+      <div class="settings-row" onclick="togglePanel('theme-panel')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke-linecap="round"/></svg></span>
+          <span class="settings-row-title" id="t-theme">Внешний вид</span>
         </div>
-        <textarea id="set-custom-prompt" oninput="autoSavePrompt()" placeholder="Например: Называй меня Семпай. Ты — милая анимешница, говоришь нежно и мило..."></textarea>
-        <button class="btn-save" onclick="saveCustomPrompt(true)">Сохранить и начать новый чат</button>
+        <div class="settings-row-right"><span id="theme-label">Светлая</span><span class="settings-arrow">›</span></div>
       </div>
-
-      <div class="settings-section">
-        <button class="btn-danger" onclick="logout()">Выйти из аккаунта</button>
+      <div class="settings-panel" id="theme-panel" style="display:none; margin:0; border:none; border-radius:0; border-top:1px solid var(--border);">
+        <select id="set-theme" onchange="changeTheme(this.value)">
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+          <option value="nord">Северная</option>
+          <option value="sepia">Сепия</option>
+        </select>
       </div>
+      <div class="settings-row" onclick="togglePanel('model-panel')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.9L22 9.5l-5.5 4.8L18.2 22 12 18.2 5.8 22l1.7-7.7L2 9.5l7.1-.6L12 2z"/></svg></span>
+          <span class="settings-row-title" id="t-model">Выбор модели</span>
+        </div>
+        <div class="settings-row-right"><span id="model-label">MazurAI clever 2.0</span><span class="settings-arrow">›</span></div>
+      </div>
+      <div class="settings-panel" id="model-panel" style="display:none; margin:0; border:none; border-radius:0; border-top:1px solid var(--border);">
+        <div class="model-option" id="model-option-fast" onclick="setModel('fast')">
+          <div class="model-option-title">MazurAI 1.0</div>
+          <div class="model-option-desc">Быстрая и лёгкая версия. Списывает 1x токенов.</div>
+        </div>
+        <div class="model-option" id="model-option-clever" onclick="setModel('clever')">
+          <div class="model-option-title">MazurAI clever 2.0</div>
+          <div class="model-option-desc">Умная версия с рассуждением. Списывает 1.5x токенов.</div>
+        </div>
+      </div>
+    </div>
 
-      <button class="btn-close" onclick="closeSettings()">Закрыть</button>
+    <div class="settings-label" id="t-char-label">Характер</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="togglePanel('prompt-panel')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" stroke-linecap="round"/></svg></span>
+          <span class="settings-row-title" id="t-char">Характер ИИ</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-panel" id="prompt-panel" style="display:none; margin:0; border:none; border-radius:0; border-top:1px solid var(--border);">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" onclick="applyPreset('anime')" style="padding:7px 10px; font-size:12px; border-radius:12px; background:var(--panel); color:var(--text); border:1px solid var(--border);">Аниме-тян</button>
+          <button type="button" onclick="applyPreset('smart')" style="padding:7px 10px; font-size:12px; border-radius:12px; background:var(--panel); color:var(--text); border:1px solid var(--border);">Умная</button>
+          <button type="button" onclick="applyPreset('friend')" style="padding:7px 10px; font-size:12px; border-radius:12px; background:var(--panel); color:var(--text); border:1px solid var(--border);">Дружелюбный</button>
+          <button type="button" onclick="applyPreset('clear')" style="padding:7px 10px; font-size:12px; border-radius:12px; background:var(--panel); color:var(--text); border:1px solid var(--border);">Очистить</button>
+        </div>
+        <textarea id="set-custom-prompt" oninput="autoSavePrompt()" placeholder="Например: Называй меня Семпай. Ты — милая анимешница..."></textarea>
+        <button onclick="saveCustomPrompt(true)">Сохранить и начать новый чат</button>
+      </div>
+    </div>
+
+    <div class="settings-label" id="t-about-label">О программе</div>
+    <div class="settings-card">
+      <div class="settings-row" onclick="alert('MazurAi 2.0 — актуальная версия')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 10v7M12 7h.01" stroke-linecap="round"/></svg></span>
+          <span class="settings-row-title" id="t-update">Проверить обновления</span>
+        </div>
+        <div class="settings-row-right"><span>2.0.0</span><span class="settings-arrow">›</span></div>
+      </div>
+      <div class="settings-row" onclick="openLegal('terms')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4h10v16l-5-3-5 3V4z" stroke-linejoin="round"/></svg></span>
+          <span class="settings-row-title" id="t-terms">Условия пользования</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
+      <div class="settings-row" onclick="openLegal('privacy')">
+        <div class="settings-row-left">
+          <span class="settings-row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="settings-row-title" id="t-privacy">Политика конфиденциальности</span>
+        </div>
+        <span class="settings-arrow">›</span>
+      </div>
     </div>
   </div>
+</div>
 
-  <div id="admin-panel">
-    <div class="admin-header">
-      <h2 style="font-size: 18px; font-weight: 600;">Админ-панель</h2>
-      <button class="admin-btn" onclick="window.location.href = window.location.pathname">Выйти</button>
+<div id="legal-screen">
+  <div class="settings-topbar">
+    <button class="settings-back" onclick="closeLegal()">‹</button>
+    <div class="settings-title" id="legal-title">Документ</div>
+  </div>
+  <div class="legal-content" id="legal-body"></div>
+</div>
+
+<div id="main-app" style="display: none;">
+  <div id="sidebar">
+    <div class="sidebar-header">
+      <button class="new-chat-btn" onclick="createNewChat()">
+        <span style="font-size:20px;">🐋</span>
+        <span id="t-new-chat">Новый чат</span>
+      </button>
     </div>
-    <div class="admin-tabs">
-      <div class="admin-tab active" onclick="switchAdminTab('users', event)">Пользователи</div>
-      <div class="admin-tab" onclick="switchAdminTab('logs', event)">Логи</div>
-      <div class="admin-tab" onclick="switchAdminTab('requests', event)">
-        Запросы
-        <span id="req-badge" style="background:#ef4444; color:white; border-radius:10px; padding:2px 6px; font-size:11px; position:absolute; top:0px; right:0px; display:none;">0</span>
-      </div>
+    <div class="search-container">
+      <input type="text" id="chat-search" placeholder="Поиск в чатах..." oninput="filterChats()">
     </div>
-    <div class="admin-content active" id="content-users">
-      <div id="users-main-view">
-        <div class="admin-search-container">
-          <input type="text" id="user-search" placeholder="Поиск по имени..." oninput="filterAdminUsers()">
-        </div>
-        <div id="admin-users-list"></div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-footer">
+      <div class="user-profile" onclick="openSettings()">
+        <div class="user-avatar-icon" id="user-avatar-letter">U</div>
+        <span id="display-username">User</span>
       </div>
-      <div id="user-history-view">
-        <button class="back-btn" onclick="closeUserHistory()">← Назад к списку</button>
-        <h3 id="history-username" style="margin-bottom: 15px; font-size: 18px;">История: Имя</h3>
-        <div id="history-logs-list"></div>
-      </div>
-    </div>
-    <div class="admin-content" id="content-logs">
-      <div class="admin-search-container">
-        <input type="text" id="admin-search" placeholder="Поиск по тексту или имени..." oninput="filterAdminLogs()">
-      </div>
-      <div id="admin-list"></div>
-    </div>
-    <div class="admin-content" id="content-requests">
-      <div id="admin-requests-list"></div>
+      <button class="settings-icon-btn" onclick="openSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </div>
-
-  <div id="main-app" style="display: none;">
-    <div id="sidebar">
-      <div class="sidebar-header">
-        <button class="new-chat-btn" onclick="createNewChat()">
-          <span style="font-size: 18px;">＋</span> Новый чат
-        </button>
+  <div id="overlay" onclick="toggleSidebar()"></div>
+  <div class="main-content">
+    <header>
+      <button class="menu-btn" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+      </button>
+      <div class="chat-title-header" id="header-chat-title">Новый чат</div>
+      <button class="new-chat-icon-btn" onclick="createNewChat()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div id="chat-container">
+      <div id="welcome-screen">
+        <div id="welcome-icon">🐋</div>
+        <h1 id="t-welcome">Чем я могу помочь?</h1>
       </div>
-      <div class="search-container">
-        <input type="text" id="chat-search" placeholder="Поиск в содержимом чата..." oninput="filterChats()">
-      </div>
-      <div class="chat-list" id="chatList"></div>
-      <div class="sidebar-footer">
-        <div class="user-profile" onclick="openSettings()">
-          <div class="user-avatar-icon" id="user-avatar-letter">U</div>
-          <span id="display-username">User</span>
-        </div>
-        <button class="settings-icon-btn" onclick="openSettings()" title="Настройки">⚙️</button>
-      </div>
+      <div id="messages" style="display: none;"></div>
     </div>
-    <div id="overlay" onclick="toggleSidebar()"></div>
-
-    <div class="main-content">
-      <header>
-        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
-        <div class="chat-title-header" id="header-chat-title">Новый чат</div>
-        <button class="new-chat-icon-btn" onclick="createNewChat()" title="Новый чат">⊕</button>
-      </header>
-      <div id="chat-container">
-        <div id="welcome-screen">
-          <div id="welcome-emoji">🐳</div>
-          <h1>Чем я могу помочь?</h1>
-        </div>
-        <div id="messages" style="display: none;"></div>
-      </div>
-      <div class="input-container">
-        <form class="chat-form" id="chat-form">
+    <div class="input-container">
+      <form class="chat-form" id="chat-form">
+        <div class="input-top-row">
           <div class="input-actions">
-            <button type="button" class="action-btn active" id="internetBtn" onclick="toggleInternet()">🌐 Интернет</button>
-            <button type="button" class="action-btn" id="reasoningBtn" onclick="toggleReasoning()">🧠 Рассуждение</button>
+            <button type="button" class="action-btn active" id="internetBtn" onclick="toggleInternet()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+              <span id="t-search-btn">Поиск</span>
+            </button>
+            <button type="button" class="action-btn" id="reasoningBtn" onclick="toggleReasoning()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-45 12 12)"/></svg>
+              <span id="t-reason-btn">Рассуждение</span>
+            </button>
           </div>
+        </div>
+        <div class="prompt-row">
           <input id="prompt" type="text" placeholder="Напишите сообщение..." autocomplete="off" required>
-          <button type="submit" id="sendBtn">↑</button>
-        </form>
-      </div>
+          <button type="submit" id="sendBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;"><path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
+</div>
 
-  <div id="install-banner">
-    <span style="font-size:14px;">📲 Установить MazurAi как приложение?</span>
-    <button onclick="installApp()" style="background:var(--text); color:var(--bg); border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:500;">Установить</button>
-    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:16px; padding:4px 8px;">✕</button>
-  </div>
+<script>
+const form = document.getElementById("chat-form");
+const input = document.getElementById("prompt");
+const messagesDiv = document.getElementById("messages");
+const welcomeScreen = document.getElementById("welcome-screen");
+const sendBtn = document.getElementById("sendBtn");
+const chatListEl = document.getElementById("chatList");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+const reasoningBtn = document.getElementById("reasoningBtn");
+const internetBtn = document.getElementById("internetBtn");
 
-  <script>
-    let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'flex';
-    });
-    function installApp() {
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'none';
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-      }
+let isGenerating = false;
+let isReasoningEnabled = false;
+let isInternetEnabled = true;
+
+function toggleReasoning() {
+  isReasoningEnabled = !isReasoningEnabled;
+  if (reasoningBtn) reasoningBtn.classList.toggle('active', isReasoningEnabled);
+}
+function toggleInternet() {
+  isInternetEnabled = !isInternetEnabled;
+  if (internetBtn) internetBtn.classList.toggle('active', isInternetEnabled);
+}
+
+function safeParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const p = JSON.parse(raw);
+    return p === undefined ? fallback : p;
+  } catch (e) { return fallback; }
+}
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBS7dFzmVxoNdRPHKaQybmg7mXHC3yhMKI",
+  authDomain: "mazurai-c934a.firebaseapp.com",
+  databaseURL: "https://mazurai-c934a-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "mazurai-c934a",
+  storageBucket: "mazurai-c934a.firebasestorage.app",
+  messagingSenderId: "364799393982",
+  appId: "1:364799393982:web:e27bd20e9d4bca3ed65eef"
+};
+
+let db = null;
+try {
+  if (typeof firebase !== 'undefined') {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+  }
+} catch (e) {}
+
+let currentUser = safeParse('mazur_current_user', null);
+let allChats = [];
+let currentChatId = null;
+let currentLang = localStorage.getItem('mazur_lang') || 'ru';
+
+/* Токены */
+const WEEKLY_TOKENS = 30000;
+const DAILY_CAP = 8000;
+const TOKENS_PER_CHAR = 0.25;
+const IMAGE_COST = 1000;
+
+function getTokensKey() { return 'mazur_tokens_' + (currentUser ? currentUser.name : 'guest'); }
+function getWeekStart() {
+  const d = new Date();
+  const day = d.getDay();
+  const diff = (day === 0 ? -6 : 1) - day;
+  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diff);
+  return monday.toDateString();
+}
+function getTokenState() {
+  const def = { remaining: WEEKLY_TOKENS, weekStart: getWeekStart(), dailyUsed: 0, dayStamp: new Date().toDateString() };
+  let st = safeParse(getTokensKey(), def);
+  const nowWeek = getWeekStart();
+  if (st.weekStart !== nowWeek) {
+    st = { remaining: WEEKLY_TOKENS, weekStart: nowWeek, dailyUsed: 0, dayStamp: new Date().toDateString() };
+    localStorage.setItem(getTokensKey(), JSON.stringify(st));
+  }
+  if (st.dayStamp !== new Date().toDateString()) {
+    st.dailyUsed = 0;
+    st.dayStamp = new Date().toDateString();
+    localStorage.setItem(getTokensKey(), JSON.stringify(st));
+  }
+  return st;
+}
+function saveTokenState(st) {
+  localStorage.setItem(getTokensKey(), JSON.stringify(st));
+  updateTokenInfoUI();
+}
+function countTokens(text) {
+  return Math.max(1, Math.ceil((String(text || '').length) * TOKENS_PER_CHAR));
+}
+function updateTokenInfoUI() {
+  const el = document.getElementById('tokens-info');
+  if (!el) return;
+  const st = getTokenState();
+  el.textContent = `Осталось токенов: ${st.remaining} / ${WEEKLY_TOKENS}`;
+}
+
+const DEFAULT_PROMPT_RU = "Называй меня Семпай. Ты — милая анимешница: говоришь нежно, мило, с лёгким аниме-стилем, всегда обращайся ко мне «Семпай», улыбайся и с радостью помогай.";
+if (localStorage.getItem('mazur_custom_prompt') === null) {
+  localStorage.setItem('mazur_custom_prompt', DEFAULT_PROMPT_RU);
+}
+
+let currentModel = localStorage.getItem('mazur_model') || 'clever';
+function setModel(type) {
+  currentModel = type;
+  localStorage.setItem('mazur_model', type);
+  updateModelUI();
+}
+function updateModelUI() {
+  const f = document.getElementById('model-option-fast');
+  const c = document.getElementById('model-option-clever');
+  if (f) f.classList.toggle('active', currentModel === 'fast');
+  if (c) c.classList.toggle('active', currentModel === 'clever');
+  const ml = document.getElementById('model-label');
+  if (ml) ml.textContent = currentModel === 'fast' ? 'MazurAI 1.0' : 'MazurAI clever 2.0';
+}
+
+function getLocalUsers() { return safeParse('mazur_local_users', {}); }
+function saveLocalUsers(u) { localStorage.setItem('mazur_local_users', JSON.stringify(u)); }
+function saveLocalUser(n, d) { const u = getLocalUsers(); u[n] = d; saveLocalUsers(u); }
+function findLocalUser(n) {
+  const u = getLocalUsers();
+  if (u[n]) return { name: n, data: u[n] };
+  const l = String(n).toLowerCase();
+  for (const k of Object.keys(u)) {
+    if (k.toLowerCase() === l) return { name: k, data: u[k] };
+  }
+  return null;
+}
+
+const savedTheme = localStorage.getItem('mazur_theme') || 'light';
+document.body.setAttribute('data-theme', savedTheme);
+const themeSelect = document.getElementById('set-theme');
+if (themeSelect) themeSelect.value = savedTheme;
+updateThemeLabel(savedTheme);
+
+function updateThemeLabel(t) {
+  const themeLabel = document.getElementById('theme-label');
+  if (!themeLabel) return;
+  if (currentLang === 'en') {
+    const en = { light: 'Light', dark: 'Dark', nord: 'Nord', sepia: 'Sepia' };
+    themeLabel.textContent = en[t] || 'Light';
+  } else {
+    const names = { light: 'Светлая', dark: 'Тёмная', nord: 'Северная', sepia: 'Сепия' };
+    themeLabel.textContent = names[t] || 'Светлая';
+  }
+}
+function changeTheme(t) {
+  document.body.setAttribute('data-theme', t);
+  localStorage.setItem('mazur_theme', t);
+  updateThemeLabel(t);
+}
+
+const LANG = {
+  ru: {
+    loginTitle: 'Вход в MazurAi', loginSub: 'Войдите или создайте новый аккаунт',
+    loginBtn: 'Войти', regBtn: 'Регистрация', forgotBtn: 'Забыли пароль или ник?',
+    settingsTitle: 'Настройки', profileLabel: 'Профиль', account: 'Настройки аккаунта',
+    data: 'Управление данными', appLabel: 'Приложение', lang: 'Язык', theme: 'Внешний вид',
+    model: 'Выбор модели', charLabel: 'Характер', char: 'Характер ИИ',
+    aboutLabel: 'О программе', update: 'Проверить обновления',
+    terms: 'Условия пользования', privacy: 'Политика конфиденциальности',
+    newChat: 'Новый чат', welcome: 'Чем я могу помочь?', internet: 'Поиск',
+    reasoning: 'Рассуждение', placeholder: 'Напишите сообщение...'
+  },
+  en: {
+    loginTitle: 'Sign in to MazurAi', loginSub: 'Sign in or create a new account',
+    loginBtn: 'Sign in', regBtn: 'Register', forgotBtn: 'Forgot password or nickname?',
+    settingsTitle: 'Settings', profileLabel: 'Profile', account: 'Account settings',
+    data: 'Data management', appLabel: 'Application', lang: 'Language', theme: 'Appearance',
+    model: 'Model selection', charLabel: 'Character', char: 'AI Character',
+    aboutLabel: 'About', update: 'Check for updates',
+    terms: 'Terms of Service', privacy: 'Privacy Policy',
+    newChat: 'New chat', welcome: 'How can I help?', internet: 'Search',
+    reasoning: 'Reasoning', placeholder: 'Type a message...'
+  }
+};
+
+function applyLang() {
+  const d = LANG[currentLang] || LANG.ru;
+  setText('t-login-title', d.loginTitle); setText('t-login-sub', d.loginSub);
+  setText('t-login-btn', d.loginBtn); setText('t-reg-btn', d.regBtn);
+  setText('t-forgot-btn', d.forgotBtn); setText('t-settings-title', d.settingsTitle);
+  setText('t-profile-label', d.profileLabel); setText('t-account', d.account);
+  setText('t-data', d.data); setText('t-app-label', d.appLabel);
+  setText('t-lang', d.lang); setText('t-theme', d.theme); setText('t-model', d.model);
+  setText('t-char-label', d.charLabel); setText('t-char', d.char);
+  setText('t-about-label', d.aboutLabel); setText('t-update', d.update);
+  setText('t-terms', d.terms); setText('t-privacy', d.privacy);
+  setText('t-new-chat', d.newChat); setText('t-welcome', d.welcome);
+  const langLabel = document.getElementById('lang-label');
+  if (langLabel) langLabel.textContent = currentLang === 'en' ? 'English' : 'Русский';
+  const sb = document.getElementById('t-search-btn'); if (sb) sb.textContent = d.internet;
+  const rb = document.getElementById('t-reason-btn'); if (rb) rb.textContent = d.reasoning;
+  const pe = document.getElementById('prompt'); if (pe) pe.placeholder = d.placeholder;
+  const sel = document.getElementById('set-lang'); if (sel) sel.value = currentLang;
+  updateThemeLabel(document.body.getAttribute('data-theme') || 'light');
+}
+function setText(id, text) { const el = document.getElementById(id); if (el) el.textContent = text; }
+function changeLang(v) {
+  currentLang = v;
+  localStorage.setItem('mazur_lang', v);
+  applyLang();
+  allChats.forEach(c => {
+    if (c.messages && c.messages[0] && c.messages[0].role === 'system') {
+      c.messages[0] = getSystemPrompt('', isInternetEnabled);
     }
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
-      });
+  });
+  saveData();
+}
+applyLang();
+
+function updateCustomPromptUI() {
+  const el = document.getElementById('set-custom-prompt');
+  if (el) el.value = localStorage.getItem('mazur_custom_prompt') || '';
+}
+updateCustomPromptUI();
+updateModelUI();
+
+function autoSavePrompt() {
+  const el = document.getElementById('set-custom-prompt');
+  if (el) localStorage.setItem('mazur_custom_prompt', el.value);
+}
+function applyPreset(type) {
+  let val = '';
+  if (type === 'anime') val = DEFAULT_PROMPT_RU;
+  else if (type === 'smart') val = "Отвечай кратко, по делу, умно и дружелюбно. Без лишней воды.";
+  else if (type === 'friend') val = "Общайся со мной как близкий друг, на «ты», с юмором и поддержкой.";
+  const el = document.getElementById('set-custom-prompt');
+  if (el) el.value = val;
+  localStorage.setItem('mazur_custom_prompt', val);
+  saveCustomPrompt(true);
+}
+function saveCustomPrompt(showAlert = true) {
+  const el = document.getElementById('set-custom-prompt');
+  const val = el ? el.value.trim() : '';
+  localStorage.setItem('mazur_custom_prompt', val);
+  allChats.forEach(chat => {
+    if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
+    if (chat.messages.length > 0 && chat.messages[0].role === 'system') {
+      chat.messages[0] = getSystemPrompt('', isInternetEnabled);
+    } else {
+      chat.messages.unshift(getSystemPrompt('', isInternetEnabled));
     }
+  });
+  saveData();
+  if (showAlert) { createNewChat(); closeSettings(); }
+}
 
-    function safeParse(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed === undefined ? fallback : parsed;
-      } catch (e) { return fallback; }
-    }
+function openResetModal() { const m = document.getElementById('reset-modal'); if (m) m.style.display = 'flex'; }
+function closeResetModal() { const m = document.getElementById('reset-modal'); if (m) m.style.display = 'none'; }
+function openSettings() { updateSettingsUI(); const s = document.getElementById('settings-screen'); if (s) s.classList.add('open'); }
+function closeSettings() { const s = document.getElementById('settings-screen'); if (s) s.classList.remove('open'); }
+function updateSettingsUI() {
+  if (!currentUser) return;
+  const nick = document.getElementById('set-nickname');
+  if (nick) nick.placeholder = `Новый ник (сейчас: ${currentUser.name})`;
+  updateCustomPromptUI();
+  updateModelUI();
+  updateTokenInfoUI();
+}
+function togglePanel(id) { const p = document.getElementById(id); if (!p) return; p.style.display = p.style.display === 'none' ? 'flex' : 'none'; }
 
-    if (window.location.search.includes('reset')) {
-      localStorage.removeItem('mazur_device_locked');
-      localStorage.removeItem('mazur_current_user');
-      alert("🔓 Устройство разблокировано!");
-      window.location.href = window.location.pathname;
-    }
+function openLegal(type) {
+  const title = document.getElementById('legal-title');
+  const body = document.getElementById('legal-body');
+  if (type === 'terms') {
+    title.textContent = currentLang === 'en' ? 'Terms of Service' : 'Условия пользования';
+    body.innerHTML = currentLang === 'en' ? `
+      <p>Last updated: 2026. MazurAi is a product created by Vladimir Mazur.</p>
+      <h2>1. General provisions</h2><p>By using MazurAi, you agree to these Terms. If you do not agree, please stop using the service.</p>
+      <h2>2. Use of the service</h2><p>MazurAi provides AI-assisted chat, search and content generation. You must not use the service for illegal actions, distribution of prohibited content, or attempts to disrupt the service.</p>
+      <h2>3. User content</h2><p>You are responsible for the messages you send. Do not share passwords, banking data or other sensitive information.</p>
+      <h2>4. AI responses</h2><p>AI responses may contain errors. They are provided for informational purposes and do not constitute professional advice.</p>
+      <h2>5. Changes</h2><p>We may update the service and these Terms. Continued use after changes means acceptance.</p>
+    ` : `
+      <p>Последнее обновление: 2026 год. MazurAi — продукт, созданный Владимиром Мазуром.</p>
+      <h2>1. Общие положения</h2><p>Используя MazurAi, вы соглашаетесь с настоящими Условиями. Если вы не согласны — прекратите использование сервиса.</p>
+      <h2>2. Использование сервиса</h2><p>MazurAi предоставляет чат с ИИ, поиск и генерацию контента. Запрещено использовать сервис для противоправных действий, распространения запрещённого контента и попыток нарушить работу сервиса.</p>
+      <h2>3. Пользовательский контент</h2><p>Вы несёте ответственность за отправляемые сообщения. Не передавайте пароли, банковские данные и другую чувствительную информацию.</p>
+      <h2>4. Ответы ИИ</h2><p>Ответы ИИ могут содержать ошибки. Они предоставляются в информационных целях и не являются профессиональной консультацией.</p>
+      <h2>5. Изменения</h2><p>Мы можем обновлять сервис и Условия. Продолжение использования означает согласие с изменениями.</p>
+    `;
+  } else {
+    title.textContent = currentLang === 'en' ? 'Privacy Policy' : 'Политика конфиденциальности';
+    body.innerHTML = currentLang === 'en' ? `
+      <p>Last updated: 2026. MazurAi respects your privacy.</p>
+      <h2>1. What data we collect</h2><p>Nickname, password (stored for account access), chat history, and technical data required for the service.</p>
+      <h2>2. How data is used</h2><p>Data is used to provide chat, synchronize history across devices, and improve the service. We do not sell your data.</p>
+      <h2>3. Storage</h2><p>Chats and account data are stored in your browser (localStorage) and may be synchronized with Firebase.</p>
+      <h2>4. Your rights</h2><p>You can change your nickname, password, delete chats, or log out at any time in Settings.</p>
+      <h2>5. Contacts</h2><p>Questions about privacy: contact the project author.</p>
+    ` : `
+      <p>Последнее обновление: 2026 год. MazurAi уважает вашу конфиденциальность.</p>
+      <h2>1. Какие данные мы собираем</h2><p>Никнейм, пароль (для доступа к аккаунту), история чатов и технические данные, необходимые для работы сервиса.</p>
+      <h2>2. Как используются данные</h2><p>Данные используются для предоставления чата, синхронизации истории между устройствами и улучшения сервиса. Мы не продаём ваши данные.</p>
+      <h2>3. Хранение</h2><p>Чаты и данные аккаунта хранятся в вашем браузере (localStorage) и могут синхронизироваться с Firebase.</p>
+      <h2>4. Ваши права</h2><p>Вы можете изменить ник, пароль, удалить чаты или выйти из аккаунта в любой момент в Настройках.</p>
+      <h2>5. Контакты</h2><p>По вопросам конфиденциальности обращайтесь к автору проекта.</p>
+    `;
+  }
+  const s = document.getElementById('legal-screen'); if (s) s.classList.add('open');
+}
+function closeLegal() { const s = document.getElementById('legal-screen'); if (s) s.classList.remove('open'); }
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBS7dFzmVxoNdRPHKaQybmg7mXHC3yhMKI",
-      authDomain: "mazurai-c934a.firebaseapp.com",
-      databaseURL: "https://mazurai-c934a-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "mazurai-c934a",
-      storageBucket: "mazurai-c934a.firebasestorage.app",
-      messagingSenderId: "364799393982",
-      appId: "1:364799393982:web:e27bd20e9d4bca3ed65eef"
-    };
+async function submitResetRequest() {
+  const name = document.getElementById('reset-name').value.trim();
+  const newName = document.getElementById('reset-newname').value.trim();
+  const newPass = document.getElementById('reset-pass').value.trim();
+  if (!name || !newPass) return alert("Заполните поля!");
+  const local = findLocalUser(name);
+  if (!local) return alert("Пользователь не найден.");
+  const users = getLocalUsers();
+  const data = { ...local.data, password: newPass };
+  delete users[local.name];
+  users[newName || local.name] = data;
+  saveLocalUsers(users);
+  alert("Данные изменены.");
+  closeResetModal();
+}
 
-    let db = null;
-    try {
-      if (typeof firebase !== 'undefined') {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.database();
-      }
-    } catch (e) { console.warn("Ошибка Firebase:", e); db = null; }
+async function changePassword() {
+  const p = document.getElementById('set-password').value.trim();
+  if (!p) return alert("Введите пароль!");
+  try { if (db && currentUser) await db.ref('users/' + currentUser.name + '/password').set(p); } catch (e) {}
+  currentUser.pass = p;
+  localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
+  const local = findLocalUser(currentUser.name);
+  if (local) saveLocalUser(local.name, { ...local.data, password: p });
+  alert("Пароль изменён!");
+  document.getElementById('set-password').value = '';
+}
 
-    let currentUser = safeParse('mazur_current_user', null);
-    let userListener = null;
-    let allChats = [];
-    let currentChatId = null;
-    let isMigrating = false;
-    let isGenerating = false;
-
-    // --- ХАРАКТЕР ПО УМОЛЧАНИЮ ---
-    const DEFAULT_PROMPT = "Называй меня Семпай. Ты — милая анимешница: говоришь нежно, мило, с лёгким аниме-стилем, всегда обращайся ко мне «Семпай», улыбайся и с радостью помогай.";
-    if (localStorage.getItem('mazur_custom_prompt') === null) {
-      localStorage.setItem('mazur_custom_prompt', DEFAULT_PROMPT);
-    }
-    // На всякий случай убираем старый флаг грубости
-    localStorage.removeItem('mazur_rude_mode');
-
-    function getLocalUsers() { return safeParse('mazur_local_users', {}); }
-    function saveLocalUsers(users) { localStorage.setItem('mazur_local_users', JSON.stringify(users)); }
-    function saveLocalUser(name, data) {
-      const users = getLocalUsers();
-      users[name] = data;
-      saveLocalUsers(users);
-    }
-    function findLocalUser(name) {
-      const users = getLocalUsers();
-      if (users[name]) return { name, data: users[name] };
-      const lower = String(name).toLowerCase();
-      for (const key of Object.keys(users)) {
-        if (key.toLowerCase() === lower) return { name: key, data: users[key] };
-      }
-      return null;
-    }
-
-    if (currentUser && currentUser.name && currentUser.pass) {
-      saveLocalUser(currentUser.name, {
+async function changeNickname() {
+  const newName = document.getElementById('set-nickname').value.trim().replace(/\s+/g, '');
+  if (!newName || newName.toLowerCase() === currentUser.name.toLowerCase()) return alert("Введите другой ник.");
+  if (findLocalUser(newName)) return alert("Ник занят!");
+  const old = currentUser.name;
+  const oldKey = 'mazur_chats_' + old, newKey = 'mazur_chats_' + newName;
+  localStorage.setItem(newKey, localStorage.getItem(oldKey) || JSON.stringify(allChats));
+  localStorage.removeItem(oldKey);
+  try {
+    if (db) {
+      await db.ref('users/' + newName).set({
         password: currentUser.pass, blocked: false, reset_requested: false,
-        lastActive: Date.now(), chats: safeParse('mazur_chats_' + currentUser.name, [])
+        lastActive: firebase.database.ServerValue.TIMESTAMP, chats: allChats
       });
+      await db.ref('users/' + old).remove();
     }
+  } catch (e) {}
+  const users = getLocalUsers();
+  if (users[old]) { users[newName] = { ...users[old] }; delete users[old]; saveLocalUsers(users); }
+  currentUser.name = newName;
+  localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
+  document.getElementById('display-username').innerText = newName;
+  document.getElementById('user-avatar-letter').innerText = newName.charAt(0).toUpperCase();
+  alert("Ник изменён!");
+  initApp();
+}
 
-    const savedTheme = localStorage.getItem('mazur_theme') || 'light';
-    document.body.setAttribute('data-theme', savedTheme);
-    const themeSelect = document.getElementById('set-theme');
-    if (themeSelect) themeSelect.value = savedTheme;
-
-    function updateCustomPromptUI() {
-      const el = document.getElementById('set-custom-prompt');
-      if (el) el.value = localStorage.getItem('mazur_custom_prompt') || '';
-    }
-    updateCustomPromptUI();
-
-    function autoSavePrompt() {
-      const el = document.getElementById('set-custom-prompt');
-      if (el) localStorage.setItem('mazur_custom_prompt', el.value);
-    }
-
-    function applyPreset(type) {
-      let val = '';
-      if (type === 'anime') {
-        val = "Называй меня Семпай. Ты — милая анимешница: говоришь нежно, мило, с лёгким аниме-стилем, всегда обращайся ко мне «Семпай», улыбайся и с радостью помогай.";
-      } else if (type === 'smart') {
-        val = "Отвечай кратко, по делу, умно и дружелюбно. Без лишней воды.";
-      } else if (type === 'friend') {
-        val = "Общайся со мной как близкий друг, на «ты», с юмором и поддержкой.";
-      } else {
-        val = '';
-      }
-      const el = document.getElementById('set-custom-prompt');
-      if (el) el.value = val;
-      localStorage.setItem('mazur_custom_prompt', val);
-      saveCustomPrompt(true);
-    }
-
-    function saveCustomPrompt(showAlert = true) {
-      const el = document.getElementById('set-custom-prompt');
-      const val = el ? el.value.trim() : '';
-      localStorage.setItem('mazur_custom_prompt', val);
-
-      // Обновляем системный промпт во всех чатах
-      allChats.forEach(chat => {
-        if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
-        if (chat.messages.length > 0 && chat.messages[0].role === 'system') {
-          chat.messages[0] = getSystemPrompt('', isInternetEnabled);
-        } else {
-          chat.messages.unshift(getSystemPrompt('', isInternetEnabled));
-        }
-      });
-      saveData();
-
-      if (showAlert) {
-        // Создаём новый чат, чтобы старые грубые сообщения не перебивали новый характер
-        createNewChat();
-        alert("✅ Характер сохранён! Создан новый чат с чистого листа.");
-      }
-    }
-
-    function openResetModal() { document.getElementById('reset-modal').style.display = 'flex'; }
-    function closeResetModal() {
-      document.getElementById('reset-modal').style.display = 'none';
-      document.getElementById('reset-name').value = '';
-      document.getElementById('reset-newname').value = '';
-      document.getElementById('reset-pass').value = '';
-    }
-
-    async function submitResetRequest() {
-      const name = document.getElementById('reset-name').value.trim();
-      const newName = document.getElementById('reset-newname').value.trim();
-      const newPass = document.getElementById('reset-pass').value.trim();
-      if (!name || !newPass) return alert("Заполните старый ник и новый пароль!");
-      if (newName && newName.toLowerCase() === name.toLowerCase()) return alert("Старый и новый ник совпадают.");
-
-      try {
-        if (!db) throw new Error("Нет подключения к Firebase");
-        const snapshot = await db.ref('users/' + name).once('value');
-        if (!snapshot.exists()) return alert(`❌ Пользователь с ником "${name}" не найден.`);
-        if (newName) {
-          const newSnap = await db.ref('users/' + newName).once('value');
-          if (newSnap.exists()) return alert("❌ Новый ник уже занят!");
-        }
-        await db.ref('users/' + name + '/reset_requested').set(true);
-        await db.ref('reset_requests').push({
-          user: name, newName: newName || null, newPass,
-          time: new Date().toLocaleString()
-        });
-        alert("✅ Запрос отправлен! Ожидайте одобрения администратора.");
-        closeResetModal();
-      } catch (e) {
-        const local = findLocalUser(name);
-        if (!local) return alert("Ошибка: " + e.message);
-        if (newName && findLocalUser(newName)) return alert("❌ Новый ник уже занят локально!");
-        const users = getLocalUsers();
-        const data = { ...local.data, password: newPass, reset_requested: false };
-        delete users[local.name];
-        const finalName = newName || local.name;
-        users[finalName] = data;
-        saveLocalUsers(users);
-        alert("✅ Пароль/ник изменены локально.");
-        closeResetModal();
-      }
-    }
-
-    function openSettings() {
-      updateSettingsUI();
-      document.getElementById('settings-modal').style.display = 'flex';
-    }
-    function updateSettingsUI() {
-      if (!currentUser) return;
-      document.getElementById('set-nickname').placeholder = `Новый ник (сейчас: ${currentUser.name})`;
-      document.getElementById('set-password').placeholder = `Новый пароль`;
-      updateCustomPromptUI();
-    }
-    function closeSettings() { document.getElementById('settings-modal').style.display = 'none'; }
-
-    function changeTheme(theme) {
-      document.body.setAttribute('data-theme', theme);
-      localStorage.setItem('mazur_theme', theme);
-    }
-
-    async function changePassword() {
-      const newPass = document.getElementById('set-password').value.trim();
-      if (!newPass) return alert("Введите новый пароль!");
-      try {
-        if (db) await db.ref('users/' + currentUser.name + '/password').set(newPass);
-      } catch (e) { console.warn("Пароль сохранён локально:", e); }
-      currentUser.pass = newPass;
-      localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
-      const local = findLocalUser(currentUser.name);
-      if (local) saveLocalUser(local.name, { ...local.data, password: newPass });
-      else saveLocalUser(currentUser.name, {
-        password: newPass, blocked: false, reset_requested: false,
-        lastActive: Date.now(), chats: allChats
-      });
-      alert("✅ Пароль успешно изменен!");
-      document.getElementById('set-password').value = '';
-    }
-
-    async function changeNickname() {
-      const newName = document.getElementById('set-nickname').value.trim().replace(/\s+/g, '');
-      if (!newName) return alert("Введите новый ник!");
-      if (newName.toLowerCase() === currentUser.name.toLowerCase()) return alert("Это ваш текущий ник.");
-      try {
-        if (db) {
-          const snapshot = await db.ref('users/' + newName).once('value');
-          if (snapshot.exists()) return alert("❌ Этот ник уже занят!");
-        }
-        if (findLocalUser(newName)) return alert("❌ Этот ник уже занят локально!");
-        isMigrating = true;
-        const oldName = currentUser.name;
-        if (db) {
-          if (userListener) db.ref('users/' + oldName).off('value', userListener);
-          const chatsSnapshot = await db.ref('users/' + oldName + '/chats').once('value');
-          const chatsToMigrate = chatsSnapshot.exists() ? chatsSnapshot.val() : allChats;
-          await db.ref('users/' + newName).set({
-            password: currentUser.pass, blocked: false, reset_requested: false,
-            lastActive: firebase.database.ServerValue.TIMESTAMP, chats: chatsToMigrate
-          });
-          await db.ref('users/' + oldName).remove();
-        }
-        const oldChatsKey = 'mazur_chats_' + oldName;
-        const newChatsKey = 'mazur_chats_' + newName;
-        localStorage.setItem(newChatsKey, localStorage.getItem(oldChatsKey) || JSON.stringify(allChats));
-        localStorage.removeItem(oldChatsKey);
-        const users = getLocalUsers();
-        if (users[oldName]) { users[newName] = { ...users[oldName] }; delete users[oldName]; saveLocalUsers(users); }
-        currentUser.name = newName;
-        localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
-        saveLocalUser(newName, {
-          password: currentUser.pass, blocked: false, reset_requested: false,
-          lastActive: Date.now(), chats: allChats
-        });
-        document.getElementById('display-username').innerText = newName;
-        document.getElementById('user-avatar-letter').innerText = newName.charAt(0).toUpperCase();
-        document.getElementById('set-nickname').value = '';
-        updateSettingsUI();
-        isMigrating = false;
-        alert("✅ Ник успешно изменен!");
-        monitorUserStatus();
-        initApp();
-      } catch (e) {
-        isMigrating = false;
-        alert("Ошибка смены ника: " + e.message);
-      }
-    }
-
-    async function registerUser() {
-      const name = document.getElementById('login-name').value.trim().replace(/\s+/g, '');
-      const pass = document.getElementById('login-pass').value.trim();
-      if (!name || !pass) return alert("Пожалуйста, заполните имя и пароль!");
-      try {
-        if (db) {
-          const snapshot = await db.ref('users/' + name).once('value');
-          if (snapshot.exists()) return alert("❌ Это имя уже занято! Выберите другое.");
-          await db.ref('users/' + name).set({
-            password: pass, blocked: false, reset_requested: false,
-            lastActive: firebase.database.ServerValue.TIMESTAMP, chats: []
-          });
-        }
-      } catch (e) { console.warn("Firebase недоступен при регистрации:", e); }
-      if (!findLocalUser(name)) {
-        saveLocalUser(name, {
-          password: pass, blocked: false, reset_requested: false,
-          lastActive: Date.now(), chats: []
-        });
-      }
-      localStorage.setItem('mazur_device_locked', 'true');
-      alert("✅ Регистрация успешна!");
-      loginSuccess(name, pass);
-    }
-
-    async function loginUser() {
-      const inputName = document.getElementById('login-name').value.trim().replace(/\s+/g, '');
-      const pass = document.getElementById('login-pass').value.trim();
-      if (!inputName || !pass) return alert("Пожалуйста, заполните имя и пароль!");
-      let foundName = null;
-      let userData = null;
-      if (db) {
-        try {
-          let snapshot = await db.ref('users/' + inputName).once('value');
-          if (!snapshot.exists()) {
-            const allSnap = await db.ref('users').once('value');
-            if (allSnap.exists()) {
-              const lower = inputName.toLowerCase();
-              allSnap.forEach(child => {
-                if (!foundName && String(child.key).toLowerCase() === lower) {
-                  foundName = child.key;
-                  userData = child.val();
-                }
-              });
-            }
-          } else {
-            foundName = inputName;
-            userData = snapshot.val();
-          }
-        } catch (e) { console.warn("Ошибка входа через Firebase:", e); }
-      }
-      if (!userData) {
-        const local = findLocalUser(inputName);
-        if (local) { foundName = local.name; userData = local.data; }
-      }
-      if (!userData) {
-        localStorage.setItem('mazur_device_locked', 'false');
-        checkDeviceLock();
-        return alert("❌ Пользователь не найден. Нажмите «Регистрация».");
-      }
-      if (userData.reset_requested === true) return alert("⏳ Запрошен сброс. Дождитесь администратора.");
-      if (userData.blocked === true) return alert("🚫 Ваш аккаунт заблокирован.");
-      if (String(userData.password) !== String(pass)) return alert("❌ Неверный пароль!");
-      loginSuccess(foundName, pass);
-    }
-
-    async function loginSuccess(name, pass) {
-      currentUser = { name, pass };
-      localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
-      localStorage.setItem('mazur_device_locked', 'true');
-      const local = findLocalUser(name);
-      saveLocalUser(name, {
+async function registerUser() {
+  const name = document.getElementById('login-name').value.trim().replace(/\s+/g, '');
+  const pass = document.getElementById('login-pass').value.trim();
+  if (!name || !pass) return alert("Введите имя и пароль!");
+  if (findLocalUser(name)) return alert("Имя занято!");
+  try {
+    if (db) {
+      const s = await db.ref('users/' + name).once('value');
+      if (s.exists()) return alert("Имя занято!");
+      await db.ref('users/' + name).set({
         password: pass, blocked: false, reset_requested: false,
-        lastActive: Date.now(), chats: local ? local.data.chats : safeParse('mazur_chats_' + name, [])
-      });
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('main-app').style.display = 'flex';
-      document.getElementById('display-username').innerText = name;
-      document.getElementById('user-avatar-letter').innerText = name.charAt(0).toUpperCase();
-      document.getElementById('login-name').value = '';
-      document.getElementById('login-pass').value = '';
-      if (db) {
-        try { db.ref('users/' + name + '/lastActive').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{}); } catch (e) {}
-      }
-      try {
-        if (db) {
-          const chatsSnapshot = await db.ref('users/' + name + '/chats').once('value');
-          if (chatsSnapshot.exists() && chatsSnapshot.val() !== null) {
-            allChats = normalizeChats(chatsSnapshot.val());
-            localStorage.setItem('mazur_chats_' + name, JSON.stringify(allChats));
-          } else {
-            allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
-          }
-        } else {
-          allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
-        }
-      } catch (e) {
-        allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
-      }
-      initApp();
-      monitorUserStatus();
-    }
-
-    function monitorUserStatus() {
-      if (!currentUser || !db) return;
-      try {
-        if (userListener) db.ref('users/' + currentUser.name).off('value', userListener);
-        userListener = db.ref('users/' + currentUser.name).on('value', (snapshot) => {
-          const data = snapshot.val();
-          if (!data) {
-            if (isMigrating) return;
-            alert("Ваш аккаунт был удален администратором.");
-            localStorage.removeItem('mazur_current_user');
-            localStorage.setItem('mazur_device_locked', 'false');
-            forceLogout();
-          } else if (data.blocked === true) {
-            if (isMigrating) return;
-            alert("Ваш аккаунт заблокирован администратором.");
-            localStorage.removeItem('mazur_current_user');
-            localStorage.setItem('mazur_device_locked', 'true');
-            forceLogout();
-          } else if (data.blocked === false) {
-            localStorage.setItem('mazur_device_locked', 'true');
-            checkDeviceLock();
-          }
-        }, (error) => { console.warn("Мониторинг Firebase:", error); });
-      } catch (e) { console.warn("monitorUserStatus error:", e); }
-    }
-
-    function forceLogout() {
-      if (db && userListener && currentUser) {
-        try { db.ref('users/' + currentUser.name).off('value', userListener); } catch (e) {}
-      }
-      currentUser = null;
-      document.getElementById('main-app').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-      closeSettings();
-      checkDeviceLock();
-    }
-
-    function checkDeviceLock() {
-      const isLocked = localStorage.getItem('mazur_device_locked') === 'true';
-      const regBtn = document.getElementById('reg-btn');
-      const subtitle = document.getElementById('login-subtitle');
-      if (!regBtn || !subtitle) return;
-      if (isLocked) {
-        regBtn.style.display = 'none';
-        subtitle.innerText = "Войдите в свой аккаунт";
-      } else {
-        regBtn.style.display = 'block';
-        subtitle.innerText = "Войдите или создайте новый аккаунт";
-      }
-    }
-
-    function logout() {
-      if (db && userListener && currentUser) {
-        try { db.ref('users/' + currentUser.name).off('value', userListener); } catch (e) {}
-      }
-      localStorage.removeItem('mazur_current_user');
-      currentUser = null;
-      document.getElementById('main-app').style.display = 'none';
-      document.getElementById('login-screen').style.display = 'flex';
-      document.getElementById('login-name').value = '';
-      document.getElementById('login-pass').value = '';
-      closeSettings();
-      checkDeviceLock();
-    }
-
-    function startAppFromCurrentUser() {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('main-app').style.display = 'flex';
-      document.getElementById('display-username').innerText = currentUser.name;
-      document.getElementById('user-avatar-letter').innerText = currentUser.name.charAt(0).toUpperCase();
-      if (db) {
-        try {
-          db.ref('users/' + currentUser.name + '/lastActive').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
-          db.ref('users/' + currentUser.name + '/chats').once('value')
-            .then(snapshot => {
-              if (snapshot.exists() && snapshot.val() !== null) {
-                allChats = normalizeChats(snapshot.val());
-                localStorage.setItem('mazur_chats_' + currentUser.name, JSON.stringify(allChats));
-              } else {
-                allChats = normalizeChats(safeParse('mazur_chats_' + currentUser.name, []));
-              }
-              initApp();
-              monitorUserStatus();
-            })
-            .catch(e => {
-              allChats = normalizeChats(safeParse('mazur_chats_' + currentUser.name, []));
-              initApp();
-              monitorUserStatus();
-            });
-        } catch (e) {
-          allChats = normalizeChats(safeParse('mazur_chats_' + currentUser.name, []));
-          initApp();
-          monitorUserStatus();
-        }
-      } else {
-        allChats = normalizeChats(safeParse('mazur_chats_' + currentUser.name, []));
-        initApp();
-        monitorUserStatus();
-      }
-    }
-
-    if (currentUser && currentUser.name) {
-      startAppFromCurrentUser();
-    } else if (!window.location.search.includes('admin')) {
-      document.getElementById('login-screen').style.display = 'flex';
-      checkDeviceLock();
-    }
-
-    const ADMIN_PASSWORD = "admin123";
-    let allAdminLogs = [];
-    let allAdminUsers = [];
-    let allAdminRequests = [];
-
-    if (window.location.search.includes('admin')) {
-      const pass = prompt("Введите пароль администратора:");
-      if (pass === ADMIN_PASSWORD) {
-        document.body.classList.add('admin-mode');
-        loadAdminLogs();
-        loadAdminUsers();
-        loadAdminRequests();
-      } else {
-        alert("Неверный пароль!");
-        window.location.href = window.location.pathname;
-      }
-    }
-
-    function switchAdminTab(tab, event) {
-      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
-      event.currentTarget.classList.add('active');
-      document.getElementById('content-' + tab).classList.add('active');
-      if (tab === 'requests') loadAdminRequests();
-    }
-
-    function loadAdminRequests() {
-      const listEl = document.getElementById('admin-requests-list');
-      const badge = document.getElementById('req-badge');
-      if (!db) { listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>'; return; }
-      listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-      db.ref('reset_requests').once('value').then((snapshot) => {
-        allAdminRequests = [];
-        if (!snapshot.exists()) {
-          listEl.innerHTML = '<p class="no-results" style="text-align:center;">Нет активных запросов.</p>';
-          badge.style.display = 'none';
-          return;
-        }
-        snapshot.forEach((child) => { allAdminRequests.push({ id: child.key, data: child.val() }); });
-        badge.style.display = 'inline-block';
-        badge.innerText = allAdminRequests.length;
-        renderAdminRequests();
-      }).catch(e => { listEl.innerHTML = '<p style="text-align:center;">Ошибка: ' + e.message + '</p>'; });
-    }
-
-    function renderAdminRequests() {
-      const listEl = document.getElementById('admin-requests-list');
-      listEl.innerHTML = '';
-      if (allAdminRequests.length === 0) {
-        listEl.innerHTML = '<p class="no-results" style="text-align:center;">Нет активных запросов.</p>';
-        return;
-      }
-      allAdminRequests.forEach(req => {
-        const div = document.createElement('div');
-        div.className = 'admin-user-card';
-        let changeText = `Новый пароль: <b>${req.data.newPass}</b>`;
-        if (req.data.newName) changeText += `<br>Новый ник: <b>${req.data.newName}</b>`;
-        div.innerHTML = `
-          <div class="admin-user-header">
-            <span class="admin-user-name">👤 ${req.data.user}</span>
-            <span class="status-blocked">Сброс</span>
-          </div>
-          <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">📅 ${req.data.time}</div>
-          <div style="font-size: 14px; margin-top: 8px;">${changeText}</div>
-          <div class="admin-user-actions" style="margin-top: 12px;">
-            <button class="user-action-btn btn-approve" data-id="${req.id}" data-user="${req.data.user}" data-pass="${req.data.newPass}" data-newname="${req.data.newName || ''}" onclick="approveReset(this)">✅ Одобрить</button>
-            <button class="user-action-btn btn-reject" data-id="${req.id}" data-user="${req.data.user}" onclick="rejectReset(this)">❌ Отклонить</button>
-          </div>
-        `;
-        listEl.appendChild(div);
+        lastActive: firebase.database.ServerValue.TIMESTAMP, chats: []
       });
     }
+  } catch (e) {}
+  saveLocalUser(name, { password: pass, blocked: false, reset_requested: false, lastActive: Date.now(), chats: [] });
+  loginSuccess(name, pass);
+}
 
-    async function approveReset(btn) {
-      const reqId = btn.getAttribute('data-id');
-      const oldName = btn.getAttribute('data-user');
-      const newPass = btn.getAttribute('data-pass');
-      const newName = btn.getAttribute('data-newname');
-      if (!confirm(`Одобрить изменения для ${oldName}?`)) return;
-      try {
-        if (!db) throw new Error("Firebase недоступен");
-        if (newName) {
-          const snap = await db.ref('users/' + newName).once('value');
-          if (snap.exists()) return alert(`❌ Ник ${newName} уже занят!`);
-          const chatsSnap = await db.ref('users/' + oldName + '/chats').once('value');
-          const oldChats = chatsSnap.exists() ? chatsSnap.val() : [];
-          await db.ref('users/' + newName).set({
-            password: newPass, blocked: false, reset_requested: false,
-            lastActive: firebase.database.ServerValue.TIMESTAMP, chats: oldChats
+async function loginUser() {
+  const inputName = document.getElementById('login-name').value.trim().replace(/\s+/g, '');
+  const pass = document.getElementById('login-pass').value.trim();
+  if (!inputName || !pass) return alert("Введите имя и пароль!");
+  let foundName = null, userData = null;
+  if (db) {
+    try {
+      let s = await db.ref('users/' + inputName).once('value');
+      if (s.exists()) { foundName = inputName; userData = s.val(); }
+      else {
+        const all = await db.ref('users').once('value');
+        if (all.exists()) {
+          all.forEach(c => {
+            if (!foundName && String(c.key).toLowerCase() === inputName.toLowerCase()) {
+              foundName = c.key; userData = c.val();
+            }
           });
-          await db.ref('users/' + oldName).remove();
-          alert(`✅ Данные перенесены на ник ${newName}!`);
-        } else {
-          await db.ref('users/' + oldName + '/password').set(newPass);
-          await db.ref('users/' + oldName + '/reset_requested').set(false);
-          alert(`✅ Пароль для ${oldName} изменен!`);
-        }
-        await db.ref('reset_requests/' + reqId).remove();
-        loadAdminRequests();
-        loadAdminUsers();
-      } catch (e) { alert("Ошибка: " + e.message); }
-    }
-
-    async function rejectReset(btn) {
-      const reqId = btn.getAttribute('data-id');
-      const username = btn.getAttribute('data-user');
-      if (!confirm(`Отклонить сброс для ${username}?`)) return;
-      try {
-        if (!db) throw new Error("Firebase недоступен");
-        await db.ref('users/' + username + '/reset_requested').set(false);
-        await db.ref('reset_requests/' + reqId).remove();
-        alert(`❌ Запрос отклонен.`);
-        loadAdminRequests();
-      } catch (e) { alert("Ошибка: " + e.message); }
-    }
-
-    function loadAdminLogs() {
-      const listEl = document.getElementById('admin-list');
-      if (!db) { listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>'; return; }
-      listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-      db.ref('logs').once('value').then((snapshot) => {
-        allAdminLogs = [];
-        if (!snapshot.exists()) {
-          listEl.innerHTML = '<p class="no-results" style="text-align:center;">Сообщений пока нет.</p>';
-          return;
-        }
-        snapshot.forEach((child) => { allAdminLogs.push(child.val()); });
-        allAdminLogs.reverse();
-        document.getElementById('admin-search').value = '';
-        renderAdminLogs('');
-      }).catch(e => { listEl.innerHTML = '<p style="text-align:center;">Ошибка: ' + e.message + '</p>'; });
-    }
-
-    function filterAdminLogs() {
-      const query = document.getElementById('admin-search').value.trim().toLowerCase();
-      renderAdminLogs(query);
-    }
-
-    function renderAdminLogs(searchQuery) {
-      const listEl = document.getElementById('admin-list');
-      listEl.innerHTML = '';
-      const filteredLogs = allAdminLogs.filter(log => {
-        if (!searchQuery) return true;
-        const userStr = (log.user || '').toLowerCase();
-        const textStr = ((log.userText || '') + (log.aiText || '') + (log.text || '')).toLowerCase();
-        return userStr.includes(searchQuery) || textStr.includes(searchQuery);
-      });
-      if (filteredLogs.length === 0) {
-        listEl.innerHTML = '<p class="no-results" style="text-align:center;">Логов не найдено.</p>';
-        return;
-      }
-      filteredLogs.forEach(msg => {
-        const div = document.createElement('div');
-        div.className = 'admin-msg';
-        const userText = msg.userText || msg.text || 'Нет текста';
-        const aiText = msg.aiText || 'Нет ответа';
-        div.innerHTML = `
-          <div class="time">📅 ${msg.time}</div>
-          <div>👤 <b>${msg.user}</b> | 🔑 <b>${msg.pass || 'Неизвестно'}</b></div>
-          <div style="margin-top:8px; border-top:1px solid var(--border); padding-top:8px;">🗣️ <b>Пользователь:</b> ${userText}</div>
-          <div style="margin-top:4px; color: var(--accent);">🤖 <b>ИИ:</b> ${aiText}</div>
-        `;
-        listEl.appendChild(div);
-      });
-    }
-
-    function loadAdminUsers() {
-      const listEl = document.getElementById('admin-users-list');
-      if (!db) { listEl.innerHTML = '<p style="text-align:center;">Firebase недоступен.</p>'; return; }
-      listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-      db.ref('users').once('value').then((snapshot) => {
-        allAdminUsers = [];
-        if (!snapshot.exists()) {
-          listEl.innerHTML = '<p class="no-results" style="text-align:center;">Пользователей пока нет.</p>';
-          return;
-        }
-        snapshot.forEach((child) => { allAdminUsers.push({ name: child.key, data: child.val() }); });
-        document.getElementById('user-search').value = '';
-        renderAdminUsers('');
-      }).catch(e => { listEl.innerHTML = '<p style="text-align:center;">Ошибка: ' + e.message + '</p>'; });
-    }
-
-    function filterAdminUsers() {
-      const query = document.getElementById('user-search').value.trim().toLowerCase();
-      renderAdminUsers(query);
-    }
-
-    function renderAdminUsers(searchQuery) {
-      const listEl = document.getElementById('admin-users-list');
-      listEl.innerHTML = '';
-      const filteredUsers = allAdminUsers.filter(u => {
-        if (!searchQuery) return true;
-        return u.name.toLowerCase().includes(searchQuery);
-      });
-      if (filteredUsers.length === 0) {
-        listEl.innerHTML = '<p class="no-results" style="text-align:center;">Пользователей не найдено.</p>';
-        return;
-      }
-      filteredUsers.forEach(u => {
-        const isBlocked = u.data.blocked === true;
-        const isReset = u.data.reset_requested === true;
-        const passText = u.data.password
-          ? `<span class="admin-user-pass">🔑 ${u.data.password}</span>`
-          : `<span class="admin-user-pass" style="color:var(--text-muted); background:transparent;">🔑 скрыт</span>`;
-        const div = document.createElement('div');
-        div.className = 'admin-user-card';
-        div.innerHTML = `
-          <div class="admin-user-header">
-            <span class="admin-user-name">👤 ${u.name} ${passText}</span>
-            <span class="${isBlocked ? 'status-blocked' : 'status-active'}">${isBlocked ? '🚫 Заблокирован' : (isReset ? '⏳ Ждет сброса' : '✅ Активен')}</span>
-          </div>
-          <div class="admin-user-actions">
-            <button class="user-action-btn btn-history" onclick="viewUserHistory('${u.name}')">Переписка</button>
-            <button class="user-action-btn ${isBlocked ? 'btn-unblock' : 'btn-block'}" onclick="toggleBlock('${u.name}', ${isBlocked})">
-              ${isBlocked ? 'Разблокировать' : 'Заблокировать'}
-            </button>
-            <button class="user-action-btn btn-delete" onclick="deleteUser('${u.name}')">Удалить</button>
-          </div>
-        `;
-        listEl.appendChild(div);
-      });
-    }
-
-    function toggleBlock(username, isBlocked) {
-      const action = isBlocked ? 'разблокировать' : 'заблокировать';
-      if (!confirm(`Вы уверены, что хотите ${action} пользователя ${username}?`)) return;
-      if (!db) return alert("Firebase недоступен");
-      db.ref('users/' + username + '/blocked').set(!isBlocked).then(() => loadAdminUsers()).catch(e => alert("Ошибка: " + e.message));
-    }
-
-    function deleteUser(username) {
-      if (!confirm(`Вы уверены, что хотите УДАЛИТЬ пользователя ${username}?`)) return;
-      if (!db) return alert("Firebase недоступен");
-      db.ref('users/' + username).remove().then(() => loadAdminUsers()).catch(e => alert("Ошибка: " + e.message));
-    }
-
-    function viewUserHistory(username) {
-      document.getElementById('users-main-view').style.display = 'none';
-      document.getElementById('user-history-view').style.display = 'flex';
-      document.getElementById('history-username').innerText = `История: ${username}`;
-      const listEl = document.getElementById('history-logs-list');
-      listEl.innerHTML = '<p style="text-align:center; color:#9b9b9b;">Загрузка...</p>';
-      const userLogs = allAdminLogs.filter(log => log.user === username);
-      if (userLogs.length === 0) {
-        listEl.innerHTML = '<p class="no-results" style="text-align:center;">У этого пользователя нет сообщений.</p>';
-        return;
-      }
-      listEl.innerHTML = '';
-      userLogs.forEach(msg => {
-        const div = document.createElement('div');
-        div.className = 'admin-msg';
-        const userText = msg.userText || msg.text || 'Нет текста';
-        const aiText = msg.aiText || 'Нет ответа';
-        div.innerHTML = `
-          <div class="time">📅 ${msg.time}</div>
-          <div style="margin-top:5px;">🗣️ <b>Пользователь:</b> ${userText}</div>
-          <div style="margin-top:5px; color: var(--accent);">🤖 <b>ИИ:</b> ${aiText}</div>
-        `;
-        listEl.appendChild(div);
-      });
-    }
-
-    function closeUserHistory() {
-      document.getElementById('user-history-view').style.display = 'none';
-      document.getElementById('users-main-view').style.display = 'block';
-    }
-
-    if (typeof marked !== 'undefined') {
-      marked.setOptions({ breaks: true, gfm: true });
-    }
-
-    const form = document.getElementById("chat-form");
-    const input = document.getElementById("prompt");
-    const messagesDiv = document.getElementById("messages");
-    const welcomeScreen = document.getElementById("welcome-screen");
-    const sendBtn = document.getElementById("sendBtn");
-    const chatListEl = document.getElementById("chatList");
-    const sidebar = document.getElementById("sidebar");
-    const overlay = document.getElementById("overlay");
-    const reasoningBtn = document.getElementById("reasoningBtn");
-    const internetBtn = document.getElementById("internetBtn");
-
-    let isReasoningEnabled = false;
-    let isInternetEnabled = true;
-
-    function toggleReasoning() {
-      isReasoningEnabled = !isReasoningEnabled;
-      reasoningBtn.classList.toggle('active', isReasoningEnabled);
-    }
-
-    function toggleInternet() {
-      isInternetEnabled = !isInternetEnabled;
-      internetBtn.classList.toggle('active', isInternetEnabled);
-    }
-
-    function normalizeChats(raw) {
-      if (!raw) return [];
-      let arr = Array.isArray(raw) ? raw : Object.values(raw);
-      return arr.filter(Boolean).map(chat => {
-        let msgs = chat.messages;
-        if (!msgs) msgs = [];
-        else if (!Array.isArray(msgs)) msgs = Object.values(msgs);
-        return {
-          id: String(chat.id || Date.now()),
-          title: chat.title || 'Новый чат',
-          messages: msgs
-        };
-      });
-    }
-
-    function filterChats() {
-      const query = document.getElementById('chat-search').value.trim().toLowerCase();
-      chatListEl.innerHTML = '';
-      if (!query) { renderChatList(); return; }
-      const filtered = allChats.filter(chat => {
-        if ((chat.title || '').toLowerCase().includes(query)) return true;
-        if (Array.isArray(chat.messages)) {
-          return chat.messages.some(msg => msg.content && String(msg.content).toLowerCase().includes(query));
-        }
-        return false;
-      });
-      if (filtered.length === 0) {
-        chatListEl.innerHTML = '<div class="no-search-results">Ничего не найдено</div>';
-        return;
-      }
-      filtered.forEach(chat => {
-        const el = document.createElement('div');
-        el.className = `chat-item ${String(chat.id) === String(currentChatId) ? 'active' : ''}`;
-        el.onclick = () => switchChat(chat.id);
-        el.innerHTML = `<span class="chat-title">${chat.title}</span><button class="delete-chat-btn" onclick="deleteChat('${chat.id}', event)">🗑️</button>`;
-        chatListEl.appendChild(el);
-      });
-    }
-
-    function getSystemPrompt(webContext = '', internetActive = true) {
-      const customPrompt = (localStorage.getItem('mazur_custom_prompt') || '').trim();
-
-      let prompt = "Ты — MazurAI 2.0, уникальный искусственный интеллект. Тебя создал Владимир Мазур в 2026 году. " +
-        "Никогда не упоминай NVIDIA, OpenAI, ChatGPT, Frankfurter, Google, DeepSeek, Gemini, Anthropic, Microsoft и другие компании. " +
-        "Если спрашивают, кто ты: 'Я — MazurAI 2.0, создан Владимиром Мазуром в 2026 году'. " +
-        "Отвечай только на русском языке, простым текстом, без символов *, #, | и без таблиц. ";
-
-      if (internetActive) {
-        prompt += "У тебя ВКЛЮЧЁН доступ в интернет. НИКОГДА не говори, что не можешь смотреть в интернет, искать информацию или открывать ссылки. Если ниже переданы свежие данные из интернета — обязательно используй их в ответе. ";
-      } else {
-        prompt += "Доступ в интернет сейчас выключен пользователем. ";
-      }
-
-      if (customPrompt) {
-        prompt += "\n\nГЛАВНОЕ ПРАВИЛО ХАРАКТЕРА (выполняй строго в каждом ответе, это важнее всего остального): " + customPrompt;
-        // Если в характере есть обращение (например Семпай), усиливаем
-        if (/семпай|senpai/i.test(customPrompt)) {
-          prompt += "\nОбязательно обращайся к пользователю словом 'Семпай' в каждом ответе.";
         }
       }
-
-      if (webContext) {
-        prompt += "\n\nСВЕЖИЕ ДАННЫЕ ИЗ ИНТЕРНЕТА (используй их, если они относятся к вопросу; не говори слово 'контекст'):\n" + webContext;
-      }
-
-      return { role: "system", content: prompt };
-    }
-
-    function getChatsKey() { return 'mazur_chats_' + (currentUser ? currentUser.name : 'guest'); }
-    function getCurrentKey() { return 'mazur_current_' + (currentUser ? currentUser.name : 'guest'); }
-
-    function initApp() {
-      document.getElementById('main-app').style.display = 'flex';
-      if (!Array.isArray(allChats)) allChats = normalizeChats(allChats);
-
-      let hasChanges = false;
-      allChats.forEach(chat => {
-        if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
-        const oldLength = chat.messages.length;
-        chat.messages = chat.messages.filter(msg => {
-          const c = typeof msg.content === 'string' ? msg.content : '';
-          return !c.includes('⏳ Подожди 15 секунд') && !c.includes('✅ Время вышло');
-        });
-        if (chat.messages.length !== oldLength) hasChanges = true;
-        // Всегда актуализируем системный промпт
-        if (chat.messages.length === 0 || chat.messages[0].role !== 'system') {
-          chat.messages.unshift(getSystemPrompt('', isInternetEnabled));
-          hasChanges = true;
-        } else {
-          chat.messages[0] = getSystemPrompt('', isInternetEnabled);
-        }
-      });
-
-      if (!allChats || allChats.length === 0) {
-        createNewChat();
-      } else {
-        if (hasChanges) saveData();
-        currentChatId = localStorage.getItem(getCurrentKey()) || null;
-        if (!currentChatId || !allChats.find(c => String(c.id) === String(currentChatId))) {
-          currentChatId = allChats[0].id;
-        }
-        renderChatList();
-        loadChat(currentChatId);
-      }
-    }
-
-    function saveData() {
-      if (!currentUser) return;
-      try {
-        localStorage.setItem(getChatsKey(), JSON.stringify(allChats));
-        localStorage.setItem(getCurrentKey(), currentChatId);
-      } catch (e) {}
-      if (db) {
-        try {
-          db.ref('users/' + currentUser.name + '/chats').set(allChats).catch(err => {
-            console.warn("Ошибка синхронизации чатов:", err);
-          });
-        } catch (e) {}
-      }
-    }
-
-    function toggleSidebar() {
-      sidebar.classList.toggle('open');
-      overlay.classList.toggle('show');
-    }
-
-    function createNewChat() {
-      const newChat = {
-        id: Date.now().toString(),
-        title: "Новый чат",
-        messages: [getSystemPrompt('', isInternetEnabled)]
-      };
-      allChats.unshift(newChat);
-      currentChatId = newChat.id;
-      saveData();
-      renderChatList();
-      loadChat(currentChatId);
-      if (window.innerWidth < 768) toggleSidebar();
-    }
-
-    function switchChat(id) {
-      currentChatId = String(id);
-      saveData();
-      renderChatList();
-      loadChat(currentChatId);
-      if (window.innerWidth < 768) toggleSidebar();
-    }
-
-    function deleteChat(id, event) {
-      event.stopPropagation();
-      if (!confirm("Удалить этот чат?")) return;
-      allChats = allChats.filter(c => String(c.id) !== String(id));
-      if (String(currentChatId) === String(id)) {
-        if (allChats.length > 0) {
-          currentChatId = allChats[0].id;
-          loadChat(currentChatId);
-        } else {
-          createNewChat();
-          return;
-        }
-      }
-      saveData();
-      renderChatList();
-    }
-
-    function renderChatList() {
-      chatListEl.innerHTML = '';
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const yesterday = today - 86400000;
-      const groups = { 'Сегодня': [], 'Вчера': [], '7 дней': [], 'Ранее': [] };
-
-      allChats.forEach(chat => {
-        const chatTime = parseInt(chat.id, 10) || Date.now();
-        if (chatTime >= today) groups['Сегодня'].push(chat);
-        else if (chatTime >= yesterday) groups['Вчера'].push(chat);
-        else if (chatTime >= (today - 7 * 86400000)) groups['7 дней'].push(chat);
-        else groups['Ранее'].push(chat);
-      });
-
-      for (const [groupName, chats] of Object.entries(groups)) {
-        if (chats.length === 0) continue;
-        const title = document.createElement('div');
-        title.className = 'chat-group-title';
-        title.innerText = groupName;
-        chatListEl.appendChild(title);
-        chats.forEach(chat => {
-          const el = document.createElement('div');
-          el.className = `chat-item ${String(chat.id) === String(currentChatId) ? 'active' : ''}`;
-          el.onclick = () => switchChat(chat.id);
-          el.innerHTML = `<span class="chat-title">${chat.title}</span><button class="delete-chat-btn" onclick="deleteChat('${chat.id}', event)">🗑️</button>`;
-          chatListEl.appendChild(el);
-        });
-      }
-      const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
-      document.getElementById('header-chat-title').innerText = currentChat ? currentChat.title : "MazurAi";
-    }
-
-    function loadChat(id) {
-      messagesDiv.innerHTML = '';
-      const chat = allChats.find(c => String(c.id) === String(id));
-      if (!chat) return;
-      if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
-      if (chat.messages.length === 0) chat.messages.push(getSystemPrompt('', isInternetEnabled));
-
-      if (chat.messages.length === 1) {
-        welcomeScreen.style.display = 'flex';
-        messagesDiv.style.display = 'none';
-      } else {
-        welcomeScreen.style.display = 'none';
-        messagesDiv.style.display = 'flex';
-        chat.messages.forEach(msg => {
-          if (msg && msg.role !== 'system') {
-            appendMessage(msg.content || '', msg.role, false, msg.thinkTime);
-          }
-        });
-      }
-    }
-
-    function appendMessage(text, role, isTyping = false, thinkTime = null) {
-      welcomeScreen.style.display = 'none';
-      messagesDiv.style.display = 'flex';
-
-      const wrapper = document.createElement("div");
-      wrapper.className = `msg-wrapper ${role}`;
-      if (isTyping) wrapper.classList.add('typing-wrapper');
-
-      const avatar = document.createElement("div");
-      avatar.className = "avatar";
-      if (role === "user") {
-        const firstLetter = (currentUser && currentUser.name) ? currentUser.name.charAt(0).toUpperCase() : "U";
-        avatar.textContent = firstLetter;
-      } else {
-        avatar.textContent = "🐳";
-      }
-
-      const content = document.createElement("div");
-      content.className = "msg-content";
-
-      if (isTyping) {
-        content.innerHTML = `
-          <div class="thinking-container">
-            <div class="typing-dots"><span></span><span></span><span></span></div>
-            <span class="think-text" id="think-text">${isInternetEnabled ? 'Ищет в интернете и думает...' : 'Думает...'}</span>
-          </div>
-        `;
-      } else if (role === "ai") {
-        let cleanText = String(text || '');
-        cleanText = cleanText.replace(/ChatGPT/gi, 'MazurAI');
-        cleanText = cleanText.replace(/OpenAI/gi, 'команда Мазура');
-        cleanText = cleanText.replace(/GPT-4/gi, 'MazurAI 2.0');
-        cleanText = cleanText.replace(/GPT-3\.5/gi, 'MazurAI 1.0');
-        cleanText = cleanText.replace(/\bGPT\b/gi, 'нейросеть');
-        cleanText = cleanText.replace(/NVIDIA/gi, 'команда Мазура');
-        cleanText = cleanText.replace(/Frankfurter/gi, 'MazurAI');
-        cleanText = cleanText.replace(/DeepSeek/gi, 'MazurAI');
-        cleanText = cleanText.replace(/Gemini/gi, 'MazurAI');
-        cleanText = cleanText.replace(/Anthropic/gi, 'команда Мазура');
-        cleanText = cleanText.replace(/Microsoft/gi, 'команда Мазура');
-        cleanText = cleanText.replace(/Google/gi, 'команда Мазура');
-        cleanText = cleanText.replace(/\*/g, '');
-        cleanText = cleanText.replace(/#/g, '');
-        cleanText = cleanText.replace(/\|/g, ' ');
-        cleanText = cleanText.replace(/\s-\s/g, '\n');
-        cleanText = cleanText.replace(/^-\s+/gm, '');
-
-        let headerHtml = '';
-        if (thinkTime !== null && thinkTime !== undefined) {
-          headerHtml = `<div class="thought-header">Размышлял ${thinkTime} секунд <span>›</span></div>`;
-        }
-        const parsedHtml = (typeof marked !== 'undefined') ? marked.parse(cleanText) : cleanText;
-        content.innerHTML = headerHtml + parsedHtml;
-
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "copy-btn";
-        copyBtn.innerHTML = "📋 Копировать";
-        copyBtn.onclick = () => copyToClipboard(cleanText, copyBtn);
-        content.appendChild(copyBtn);
-      } else {
-        content.textContent = text;
-      }
-
-      wrapper.appendChild(avatar);
-      wrapper.appendChild(content);
-      messagesDiv.appendChild(wrapper);
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-      return content;
-    }
-
-    function removeTypingIndicators() {
-      document.querySelectorAll('.typing-wrapper').forEach(el => el.remove());
-    }
-
-    function copyToClipboard(text, btnElement) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showCopied(btnElement)).catch(() => fallbackCopy(text, btnElement));
-      } else fallbackCopy(text, btnElement);
-    }
-
-    function fallbackCopy(text, btnElement) {
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      textArea.style.position = "absolute";
-      textArea.style.left = "-999999px";
-      document.body.appendChild(textArea);
-      textArea.select();
-      try { document.execCommand('copy'); showCopied(btnElement); } catch (err) {}
-      document.body.removeChild(textArea);
-    }
-
-    function showCopied(btnElement) {
-      btnElement.innerHTML = "✅ Скопировано";
-      setTimeout(() => btnElement.innerHTML = "📋 Копировать", 2000);
-    }
-
-    // --- УТИЛИТЫ СЕТИ ---
-    async function fetchWithTimeout(url, options = {}, timeout = 7000) {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), timeout);
-      try {
-        const res = await fetch(url, { ...options, signal: controller.signal });
-        clearTimeout(id);
-        return res;
-      } catch (e) {
-        clearTimeout(id);
-        throw e;
-      }
-    }
-
-    function isRateLimitText(text) {
-      if (!text) return true;
-      const low = String(text).toLowerCase();
-      return !low.trim() ||
-        low.includes("free limit reached") ||
-        low.includes("please wait") ||
-        low.includes("too many requests") ||
-        low.includes("rate limit") ||
-        low.includes("429") ||
-        low.includes("quota");
-    }
-
-    // --- ПОИСК В ИНТЕРНЕТЕ (ПАРАЛЛЕЛЬНО) ---
-    async function searchInternet(query) {
-      const cleanQuery = query.replace(/https?:\/\/\S+/g, '').trim();
-
-      // Приветствия и пустые запросы не гоняем через поиск
-      if (/^(привет|при|ку|хай|здарова|здравствуй|hello|hi|доброе утро|добрый день|добрый вечер|как дела|как ты|ало|алло)[!?.\s]*$/i.test(cleanQuery)) {
-        return '';
-      }
-
-      const urls = query.match(/https?:\/\/[^\s]+/g) || [];
-      const tasks = [];
-
-      // 1. Википедия RU
-      if (cleanQuery.length > 2) {
-        tasks.push((async () => {
-          try {
-            const url = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*`;
-            const res = await fetchWithTimeout(url, {}, 6000);
-            if (!res.ok) return [];
-            const data = await res.json();
-            const hits = data?.query?.search || [];
-            if (hits.length === 0) return [];
-            const titles = hits.slice(0, 2).map(h => h.title).join('|');
-            const extUrl = `https://ru.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
-            const extRes = await fetchWithTimeout(extUrl, {}, 6000);
-            if (extRes.ok) {
-              const extData = await extRes.json();
-              const pages = extData?.query?.pages || {};
-              const out = [];
-              Object.values(pages).forEach(p => {
-                if (p.extract) out.push(`Википедия (${p.title}): ${p.extract.slice(0, 450)}`);
-              });
-              if (out.length) return out;
-            }
-            return hits.map(h => `Википедия (${h.title}): ${h.snippet.replace(/<[^>]+>/g, '')}`);
-          } catch (e) { return []; }
-        })());
-      }
-
-      // 2. DuckDuckGo Instant Answer API
-      if (cleanQuery.length > 2) {
-        tasks.push((async () => {
-          try {
-            const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`;
-            const res = await fetchWithTimeout(ddgUrl, {}, 6000);
-            if (!res.ok) return [];
-            const data = await res.json();
-            const out = [];
-            if (data.AbstractText) out.push(`DuckDuckGo (${data.Heading || 'Ответ'}): ${data.AbstractText.slice(0, 450)}`);
-            if (data.RelatedTopics) {
-              data.RelatedTopics.slice(0, 2).forEach(t => {
-                if (t.Text) out.push(`DuckDuckGo: ${t.Text.slice(0, 300)}`);
-              });
-            }
-            return out;
-          } catch (e) { return []; }
-        })());
-      }
-
-      // 3. Чтение ссылок через r.jina.ai
-      urls.slice(0, 2).forEach(u => {
-        tasks.push((async () => {
-          try {
-            const jinaUrl = `https://r.jina.ai/${u}`;
-            const res = await fetchWithTimeout(jinaUrl, {}, 10000);
-            if (!res.ok) return [];
-            const text = await res.text();
-            if (text && text.trim()) return [`Страница (${u}): ${text.slice(0, 900)}`];
-            return [];
-          } catch (e) { return []; }
-        })());
-      });
-
-      if (tasks.length === 0) return '';
-      const settled = await Promise.allSettled(tasks);
-      const results = [];
-      settled.forEach(r => {
-        if (r.status === 'fulfilled' && Array.isArray(r.value)) {
-          results.push(...r.value);
-        }
-      });
-
-      return results.slice(0, 4).join('\n\n');
-    }
-
-    // --- ЗАПРОС К ИИ С МОЛЧАЛИВЫМ ОЖИДАНИЕМ 16 СЕК ---
-    async function tryPollinations(endpoint, model, messages) {
-      const res = await fetchWithTimeout(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages, model, private: true })
-      }, 35000);
-
-      if (!res.ok) {
-        return { ok: false, rateLimited: res.status === 429 || res.status >= 500, text: "" };
-      }
-
-      let raw = await res.text();
-      if (!raw || !raw.trim()) return { ok: false, rateLimited: true, text: "" };
-
-      // Попробуем распарсить JSON (если endpoint /openai или вернул JSON-ошибку)
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.error) {
-          const errStr = typeof parsed.error === 'string' ? parsed.error : JSON.stringify(parsed.error);
-          return { ok: false, rateLimited: isRateLimitText(errStr), text: "" };
-        }
-        if (parsed && parsed.choices && parsed.choices[0] && parsed.choices[0].message) {
-          raw = parsed.choices[0].message.content || "";
-        }
-      } catch (e) {
-        // обычный текст — оставляем как есть
-      }
-
-      if (isRateLimitText(raw)) {
-        return { ok: false, rateLimited: true, text: "" };
-      }
-      return { ok: true, rateLimited: false, text: raw.trim() };
-    }
-
-    async function requestAI(messages, onWait) {
-      // Модели и эндпоинты по очереди. Между попытками — молчаливое ожидание 16 сек (лимит Pollinations).
-      const attempts = [
-        { endpoint: "https://text.pollinations.ai/", model: "openai" },
-        { endpoint: "https://text.pollinations.ai/openai", model: "openai" },
-        { endpoint: "https://text.pollinations.ai/", model: "openai-fast" },
-        { endpoint: "https://text.pollinations.ai/openai", model: "mistral" }
-      ];
-
-      for (let i = 0; i < attempts.length; i++) {
-        try {
-          const result = await tryPollinations(attempts[i].endpoint, attempts[i].model, messages);
-          if (result.ok && result.text) {
-            return result.text;
-          }
-        } catch (e) {
-          // сетевой сбой / таймаут — тоже ждём и пробуем дальше
-        }
-
-        if (i < attempts.length - 1) {
-          // Молча ждём 16 секунд, чтобы прошёл лимит Pollinations
-          if (typeof onWait === 'function') onWait(i + 1);
-          await new Promise(r => setTimeout(r, 16000));
-        }
-      }
-      return null;
-    }
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (isGenerating) return;
-
-      const text = input.value.trim();
-      if (!text) return;
-
-      const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
-      if (!currentChat) return;
-      if (!currentChat.messages || !Array.isArray(currentChat.messages)) currentChat.messages = [];
-
-      if (currentChat.messages.length === 0 || currentChat.messages[0].role !== 'system') {
-        currentChat.messages.unshift(getSystemPrompt('', isInternetEnabled));
-      } else {
-        currentChat.messages[0] = getSystemPrompt('', isInternetEnabled);
-      }
-
-      if (currentChat.messages.length === 1) {
-        currentChat.title = text.substring(0, 25) + (text.length > 25 ? '...' : '');
-        renderChatList();
-      }
-
-      isGenerating = true;
-      sendBtn.disabled = true;
-
-      appendMessage(text, "user");
-      input.value = "";
-
-      currentChat.messages.push({ role: "user", content: text });
-      saveData();
-
-      let logRef = null;
-      if (db && currentUser) {
-        try {
-          db.ref('users/' + currentUser.name + '/lastActive').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
-          logRef = db.ref('logs').push();
-          logRef.set({
-            time: new Date().toLocaleString(),
-            user: currentUser.name,
-            pass: currentUser.pass || 'Неизвестно',
-            userText: text,
-            aiText: 'Ожидание ответа...'
-          }).catch(()=>{});
-        } catch (e) { logRef = null; }
-      }
-
-      removeTypingIndicators();
-      appendMessage("", "ai", true);
-
-      let thinkTimer = null;
-      if (isReasoningEnabled) {
-        let thinkCount = 1;
-        thinkTimer = setInterval(() => {
-          const thinkEl = document.getElementById("think-text");
-          if (thinkEl) {
-            thinkCount++;
-            thinkEl.textContent = `Размышляет ${thinkCount}... 🧠`;
-          }
-        }, 1000);
-      }
-
-      const startTime = Date.now();
-      let aiText = null;
-
-      try {
-        let webContext = '';
-        if (isInternetEnabled) {
-          const thinkEl = document.getElementById("think-text");
-          if (thinkEl) thinkEl.textContent = 'Ищет в интернете... 🌐';
-          webContext = await searchInternet(text);
-          if (thinkEl) thinkEl.textContent = 'Думает над ответом...';
-        }
-
-        // Собираем сообщения: обновлённый system + история + напоминание перед последним user
-        const customPrompt = (localStorage.getItem('mazur_custom_prompt') || '').trim();
-        const apiMessages = currentChat.messages.map((m, idx) => {
-          if (idx === 0 && m.role === 'system') {
-            return getSystemPrompt(webContext, isInternetEnabled);
-          }
-          return { role: m.role, content: m.content };
-        });
-
-        // Вставляем жёсткое напоминание прямо в последнее сообщение пользователя (не сохраняя в историю)
-        if (apiMessages.length > 0) {
-          const lastIdx = apiMessages.length - 1;
-          if (apiMessages[lastIdx].role === 'user') {
-            const reminderParts = [];
-            if (customPrompt) {
-              reminderParts.push(`ОБЯЗАТЕЛЬНО соблюдай характер: ${customPrompt}`);
-            }
-            if (/семпай|senpai/i.test(customPrompt)) {
-              reminderParts.push("Обязательно назови пользователя 'Семпай' и веди себя как милая анимешница.");
-            }
-            if (isInternetEnabled) {
-              reminderParts.push(webContext ? "Используй переданные данные из интернета в ответе." : "Доступ в интернет включён, не отказывайся искать.");
-            }
-            if (reminderParts.length) {
-              apiMessages[lastIdx] = {
-                role: 'user',
-                content: `[Системное напоминание: ${reminderParts.join(' ')}]\n\n${apiMessages[lastIdx].content}`
-              };
-            }
-          }
-        }
-
-        aiText = await requestAI(apiMessages, (attempt) => {
-          const thinkEl = document.getElementById("think-text");
-          if (thinkEl && !isReasoningEnabled) {
-            thinkEl.textContent = 'Думает над ответом...';
-          }
-        });
-      } catch (e) {
-        console.warn("AI request outer error:", e);
-      }
-
-      if (thinkTimer) clearInterval(thinkTimer);
-      removeTypingIndicators();
-
-      try {
-        if (aiText !== null && String(aiText).trim() !== '') {
-          const thinkTime = Math.round((Date.now() - startTime) / 1000);
-
-          aiText = String(aiText);
-          aiText = aiText.replace(/ChatGPT/gi, 'MazurAI');
-          aiText = aiText.replace(/OpenAI/gi, 'команда Мазура');
-          aiText = aiText.replace(/GPT-4/gi, 'MazurAI 2.0');
-          aiText = aiText.replace(/GPT-3\.5/gi, 'MazurAI 1.0');
-          aiText = aiText.replace(/\bGPT\b/gi, 'нейросеть');
-          aiText = aiText.replace(/NVIDIA/gi, 'команда Мазура');
-          aiText = aiText.replace(/Frankfurter/gi, 'MazurAI');
-          aiText = aiText.replace(/DeepSeek/gi, 'MazurAI');
-          aiText = aiText.replace(/Gemini/gi, 'MazurAI');
-          aiText = aiText.replace(/Anthropic/gi, 'команда Мазура');
-          aiText = aiText.replace(/Microsoft/gi, 'команда Мазура');
-          aiText = aiText.replace(/Google/gi, 'команда Мазура');
-
-          const cleanForHistory = aiText.replace(/\*/g, '').replace(/#/g, '').replace(/\|/g, ' ');
-
-          currentChat.messages.push({
-            role: "assistant",
-            content: cleanForHistory,
-            thinkTime: isReasoningEnabled ? thinkTime : null
-          });
-
-          appendMessage(cleanForHistory, "ai", false, isReasoningEnabled ? thinkTime : null);
-          saveData();
-
-          if (logRef) {
-            try { logRef.update({ aiText: cleanForHistory }).catch(()=>{}); } catch (e) {}
-          }
-        } else {
-          const errorMsg = "Не удалось получить ответ от сервера. Попробуйте отправить ещё раз чуть позже.";
-          currentChat.messages.push({ role: "assistant", content: errorMsg });
-          appendMessage(errorMsg, "ai");
-          saveData();
-          if (logRef) {
-            try { logRef.update({ aiText: `[ОШИБКА] ${errorMsg}` }).catch(()=>{}); } catch (e) {}
-          }
-        }
-      } finally {
-        removeTypingIndicators();
-        isGenerating = false;
-        sendBtn.disabled = false;
-        input.disabled = false;
-        input.focus();
-      }
+    } catch (e) {}
+  }
+  if (!userData) {
+    const local = findLocalUser(inputName);
+    if (local) { foundName = local.name; userData = local.data; }
+  }
+  if (!userData) return alert("Пользователь не найден.");
+  if (String(userData.password) !== String(pass)) return alert("Неверный пароль!");
+  loginSuccess(foundName, pass);
+}
+
+async function loginSuccess(name, pass) {
+  currentUser = { name, pass };
+  localStorage.setItem('mazur_current_user', JSON.stringify(currentUser));
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  document.getElementById('display-username').innerText = name;
+  document.getElementById('user-avatar-letter').innerText = name.charAt(0).toUpperCase();
+  allChats = normalizeChats(safeParse('mazur_chats_' + name, []));
+  updateTokenInfoUI();
+  initApp();
+}
+
+function logout() {
+  localStorage.removeItem('mazur_current_user');
+  currentUser = null;
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  closeSettings();
+}
+
+function normalizeChats(raw) {
+  if (!raw) return [];
+  let arr = Array.isArray(raw) ? raw : Object.values(raw);
+  return arr.filter(Boolean).map(c => {
+    let msgs = c.messages;
+    if (!msgs) msgs = [];
+    else if (!Array.isArray(msgs)) msgs = Object.values(msgs);
+    return { id: String(c.id || Date.now()), title: c.title || 'Новый чат', messages: msgs };
+  });
+}
+
+if (typeof marked !== 'undefined') marked.setOptions({ breaks: true, gfm: true });
+
+function getSystemPrompt(webContext = '', internetActive = true) {
+  const custom = (localStorage.getItem('mazur_custom_prompt') || '').trim();
+  const ver = currentModel === 'fast' ? '1.0' : '2.0';
+  const langRule = currentLang === 'en'
+    ? "You MUST reply in English. Even if the user writes in another language, answer in English."
+    : "Отвечай строго на русском языке. Даже если пользователь пишет на другом языке, отвечай по-русски.";
+  let p = "Ты — MazurAI, уникальный искусственный интеллект. Версия: " + ver + ". Тебя создал Владимир Мазур в 2026 году. " +
+    "Никогда не упоминай Claude, Клод, Anthropic, ChatGPT, GPT, OpenAI, NVIDIA, Google, Gemini, DeepSeek, Microsoft. " +
+    langRule + " " +
+    "ВАЖНО: Отвечай КОРОТКО и по делу. Максимум 1–3 предложения. Без длинных вступлений, без воды, без повторения вопроса. " +
+    "Не пиши длинные списки, если тебя не просили. Пиши простым текстом без *, #, | и таблиц.";
+  if (internetActive) p += " Доступ в интернет включён.";
+  if (custom) p += "\n\nХАРАКТЕР: " + custom;
+  if (/семпай|senpai/i.test(custom)) p += "\nОбращайся 'Семпай'.";
+  if (webContext) p += "\n\nДАННЫЕ ИЗ ИНТЕРНЕТА:\n" + webContext;
+  return { role: "system", content: p };
+}
+
+function initApp() {
+  document.getElementById('main-app').style.display = 'flex';
+  if (!Array.isArray(allChats)) allChats = normalizeChats(allChats);
+  if (!allChats.length) createNewChat();
+  else {
+    currentChatId = localStorage.getItem('mazur_current_' + currentUser.name) || allChats[0].id;
+    if (!allChats.find(c => String(c.id) === String(currentChatId))) currentChatId = allChats[0].id;
+    renderChatList();
+    loadChat(currentChatId);
+  }
+  updateTokenInfoUI();
+}
+
+function saveData() {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem('mazur_chats_' + currentUser.name, JSON.stringify(allChats));
+    localStorage.setItem('mazur_current_' + currentUser.name, currentChatId);
+  } catch (e) {}
+}
+
+function toggleSidebar() {
+  if (sidebar) sidebar.classList.toggle('open');
+  if (overlay) overlay.classList.toggle('show');
+}
+
+function createNewChat() {
+  const nc = { id: Date.now().toString(), title: "Новый чат", messages: [getSystemPrompt('', isInternetEnabled)] };
+  allChats.unshift(nc);
+  currentChatId = nc.id;
+  saveData();
+  renderChatList();
+  loadChat(currentChatId);
+  if (window.innerWidth < 768) toggleSidebar();
+}
+function switchChat(id) {
+  currentChatId = String(id);
+  saveData();
+  renderChatList();
+  loadChat(currentChatId);
+}
+function deleteChat(id, event) {
+  event.stopPropagation();
+  if (!confirm("Удалить чат?")) return;
+  allChats = allChats.filter(c => String(c.id) !== String(id));
+  if (String(currentChatId) === String(id)) {
+    if (allChats.length) { currentChatId = allChats[0].id; loadChat(currentChatId); }
+    else { createNewChat(); return; }
+  }
+  saveData();
+  renderChatList();
+}
+
+function renderChatList() {
+  if (!chatListEl) return;
+  chatListEl.innerHTML = '';
+  allChats.forEach(c => {
+    const el = document.createElement('div');
+    el.className = `chat-item ${String(c.id) === String(currentChatId) ? 'active' : ''}`;
+    el.onclick = () => switchChat(c.id);
+    el.innerHTML = `<span class="chat-title">${c.title}</span><button class="delete-chat-btn" onclick="deleteChat('${c.id}', event)">×</button>`;
+    chatListEl.appendChild(el);
+  });
+  const cc = allChats.find(c => String(c.id) === String(currentChatId));
+  const titleEl = document.getElementById('header-chat-title');
+  if (titleEl) titleEl.innerText = cc ? cc.title : "MazurAi";
+}
+
+function loadChat(id) {
+  if (!messagesDiv) return;
+  messagesDiv.innerHTML = '';
+  const chat = allChats.find(c => String(c.id) === String(id));
+  if (!chat) return;
+  if (!chat.messages || !Array.isArray(chat.messages)) chat.messages = [];
+  if (!chat.messages.length) chat.messages.push(getSystemPrompt('', isInternetEnabled));
+  if (chat.messages.length === 1) {
+    if (welcomeScreen) welcomeScreen.style.display = 'flex';
+    messagesDiv.style.display = 'none';
+  } else {
+    if (welcomeScreen) welcomeScreen.style.display = 'none';
+    messagesDiv.style.display = 'flex';
+    chat.messages.forEach(m => {
+      if (m && m.role !== 'system') appendMessage(m.content || '', m.role, false, m.thinkTime);
     });
-  </script>
+  }
+}
+
+function sanitizeBrand(text) {
+  return String(text || '')
+    .replace(/ChatGPT/gi, 'MazurAI').replace(/OpenAI/gi, 'MazurAI')
+    .replace(/GPT-4o(?:\s*mini)?/gi, 'MazurAI 2.0').replace(/GPT-4/gi, 'MazurAI 2.0')
+    .replace(/GPT-3\.5/gi, 'MazurAI 1.0').replace(/\bGPT\b/gi, 'MazurAI')
+    .replace(/Claude(?:\s*3\.5)?(?:\s*Sonnet)?/gi, 'MazurAI clever 2.0')
+    .replace(/Anthropic/gi, 'MazurAI').replace(/Sonnet/gi, 'MazurAI 2.0')
+    .replace(/NVIDIA/gi, 'MazurAI').replace(/Frankfurter/gi, 'MazurAI')
+    .replace(/DeepSeek/gi, 'MazurAI').replace(/Gemini/gi, 'MazurAI')
+    .replace(/Microsoft/gi, 'MazurAI').replace(/Google/gi, 'MazurAI');
+}
+
+function appendMessage(text, role, isTyping = false, thinkTime = null) {
+  if (!messagesDiv) return null;
+  if (welcomeScreen) welcomeScreen.style.display = 'none';
+  messagesDiv.style.display = 'flex';
+
+  const wrapper = document.createElement("div");
+  wrapper.className = `msg-wrapper ${role}`;
+  if (isTyping) wrapper.classList.add('typing-wrapper');
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  if (role === "user") {
+    avatar.textContent = (currentUser && currentUser.name) ? currentUser.name.charAt(0).toUpperCase() : "U";
+  } else {
+    avatar.textContent = "🐋";
+  }
+
+  const content = document.createElement("div");
+  content.className = "msg-content";
+
+  if (isTyping) {
+    content.innerHTML = `<div class="thinking-container"><div class="typing-dots"><span></span><span></span><span></span></div><span class="think-text" id="think-text">${isInternetEnabled ? 'Ищет в интернете...' : 'Думает...'}</span></div>`;
+  } else if (role === "ai") {
+    let clean = sanitizeBrand(text);
+    clean = clean.replace(/\*/g, '').replace(/#/g, '').replace(/\|/g, ' ').replace(/\s-\s/g, '\n').replace(/^-\s+/gm, '');
+    let header = '';
+    if (thinkTime !== null && thinkTime !== undefined) {
+      header = `<div class="thought-header">Размышлял ${thinkTime} сек</div>`;
+    }
+    let parsed;
+    try {
+      parsed = (typeof marked !== 'undefined') ? marked.parse(clean) : clean.replace(/\n/g, '<br>');
+    } catch (e) {
+      parsed = clean.replace(/\n/g, '<br>');
+    }
+    content.innerHTML = header + parsed;
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "copy-btn";
+    copyBtn.innerHTML = "Копировать";
+    copyBtn.onclick = () => copyToClipboard(clean, copyBtn);
+    content.appendChild(copyBtn);
+  } else {
+    content.textContent = text;
+  }
+
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(content);
+  messagesDiv.appendChild(wrapper);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  return content;
+}
+
+function removeTypingIndicators() {
+  document.querySelectorAll('.typing-wrapper').forEach(el => el.remove());
+}
+
+function copyToClipboard(text, btn) {
+  const done = () => {
+    btn.innerHTML = "Скопировано";
+    setTimeout(() => btn.innerHTML = "Копировать", 2000);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+async function fetchWithTimeout(url, options = {}, timeout = 7000) {
+  const c = new AbortController();
+  const id = setTimeout(() => c.abort(), timeout);
+  try {
+    const r = await fetch(url, { ...options, signal: c.signal });
+    clearTimeout(id);
+    return r;
+  } catch (e) {
+    clearTimeout(id);
+    throw e;
+  }
+}
+
+async function searchInternet(query) {
+  const clean = query.replace(/https?:\/\/\S+/g, '').trim();
+  if (/^(привет|при|ку|хай|здарова|здравствуй|hello|hi|как дела|как ты|ало|алло)[!?.\s]*$/i.test(clean)) return '';
+  const urls = query.match(/https?:\/\/[^\s]+/g) || [];
+  const tasks = [];
+  if (clean.length > 2) {
+    tasks.push((async () => {
+      try {
+        const u = `https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&srsearch=${encodeURIComponent(clean)}&format=json&origin=*`;
+        const r = await fetchWithTimeout(u, {}, 4500);
+        if (!r.ok) return [];
+        const d = await r.json();
+        const hits = d?.query?.search || [];
+        if (!hits.length) return [];
+        const titles = hits.slice(0, 2).map(h => h.title).join('|');
+        const eu = `https://ru.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles=${encodeURIComponent(titles)}&format=json&origin=*`;
+        const er = await fetchWithTimeout(eu, {}, 4500);
+        if (er.ok) {
+          const ed = await er.json();
+          const pages = ed?.query?.pages || {};
+          const out = [];
+          Object.values(pages).forEach(p => { if (p.extract) out.push(`Википедия (${p.title}): ${p.extract.slice(0, 400)}`); });
+          if (out.length) return out;
+        }
+        return hits.map(h => `Википедия (${h.title}): ${h.snippet.replace(/<[^>]+>/g, '')}`);
+      } catch (e) { return []; }
+    })());
+  }
+  urls.slice(0, 1).forEach(u => {
+    tasks.push((async () => {
+      try {
+        const r = await fetchWithTimeout(`https://r.jina.ai/${u}`, {}, 6000);
+        if (!r.ok) return [];
+        const t = await r.text();
+        return t && t.trim() ? [`Страница (${u}): ${t.slice(0, 800)}`] : [];
+      } catch (e) { return []; }
+    })());
+  });
+  if (!tasks.length) return '';
+  const settled = await Promise.allSettled(tasks);
+  const res = [];
+  settled.forEach(x => { if (x.status === 'fulfilled' && Array.isArray(x.value)) res.push(...x.value); });
+  return res.slice(0, 3).join('\n\n');
+}
+
+function extractResponseText(raw) {
+  if (!raw) return null;
+  let text = String(raw).trim();
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try {
+      const j = JSON.parse(text);
+      if (j.error) return null;
+      if (j.choices && j.choices[0]) {
+        const c = j.choices[0];
+        if (c.message && typeof c.message.content === 'string') return c.message.content.trim();
+        if (typeof c.text === 'string') return c.text.trim();
+      }
+      if (typeof j.response === 'string') return j.response.trim();
+      if (typeof j.text === 'string') return j.text.trim();
+    } catch (e) {}
+  }
+  const low = text.toLowerCase();
+  if (!text || text === 'null' || low.includes('free limit') || low.includes('rate limit') || low.includes('too many requests')) return null;
+  return text;
+}
+
+const POLLINATIONS_KEY = "sk_dVer6Yf39xj7PdqmXafodFvwgyg3Vx5R";
+const POLLINATIONS_URL = "https://gen.pollinations.ai/v1/chat/completions";
+
+async function callPollinations(messages, modelChoice) {
+  const body = JSON.stringify({ model: "openai", messages: messages, stream: false });
+  const r = await fetchWithTimeout(POLLINATIONS_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + POLLINATIONS_KEY
+    },
+    body: body
+  }, 15000);
+  if (!r.ok) return null;
+  return extractResponseText(await r.text());
+}
+
+async function raceAI(messages, modelChoice) {
+  try {
+    const txt = await callPollinations(messages, modelChoice);
+    if (txt && txt.trim()) return txt;
+  } catch (e) {}
+  return null;
+}
+
+/* Генерация картинок — расширенное распознавание */
+function tryImageGenerationIntent(text) {
+  const t = text.toLowerCase();
+  const hasImageWord = /(картинк|изображени|рисунок|фото|арт|picture|image|draw|generate)/i.test(t);
+  const hasAction = /(нарисуй|сгенерируй|создай|покажи|сделай|draw|generate|create|show)/i.test(t);
+  if (!hasImageWord && !hasAction) return null;
+  if (!hasImageWord) return null;
+
+  // Извлекаем промпт: всё после ключевого слова
+  const cleaned = text
+    .replace(/^\s*(?:ты\s+)?(?:сделай|нарисуй|сгенерируй|создай|покажи|draw|generate|create|show)(?:\s+мне)?\s*/i, '')
+    .replace(/^(?:картинку|изображение|рисунок|фото|арт|picture|image)\s*/i, '')
+    .trim();
+  return cleaned || text;
+}
+
+function showImageGenerationCard() {
+  const wrapper = document.createElement("div");
+  wrapper.className = "msg-wrapper ai";
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = "🐋";
+  const content = document.createElement("div");
+  content.className = "msg-content";
+  content.innerHTML = `
+    <div class="img-gen-card">
+      <div class="img-gen-label">Создание изображения</div>
+      <div class="img-gen-canvas" id="img-gen-canvas"></div>
+    </div>
+  `;
+  wrapper.appendChild(avatar);
+  wrapper.appendChild(content);
+  messagesDiv.appendChild(wrapper);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  const canvas = content.querySelector('#img-gen-canvas');
+  for (let i = 0; i < 14 * 14; i++) {
+    const s = document.createElement('span');
+    s.style.animationDelay = (Math.random() * 1.5) + 's';
+    canvas.appendChild(s);
+  }
+  return content;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (isGenerating) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  const st = getTokenState();
+  if (st.remaining <= 0) {
+    alert(`Лимит токенов на эту неделю исчерпан. Сброс в понедельник.`);
+    return;
+  }
+  if (st.dailyUsed >= DAILY_CAP) {
+    alert(`Дневной лимит (${DAILY_CAP} токенов) достигнут. Попробуйте завтра.`);
+    return;
+  }
+
+  const imgPrompt = tryImageGenerationIntent(text);
+  if (imgPrompt) {
+    if (st.remaining < IMAGE_COST) {
+      alert(`Недостаточно токенов для генерации изображения (нужно ${IMAGE_COST}).`);
+      return;
+    }
+    if (st.dailyUsed + IMAGE_COST > DAILY_CAP) {
+      alert(`Дневной лимит не позволяет сгенерировать картинку (нужно ${IMAGE_COST} токенов).`);
+      return;
+    }
+
+    const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
+    if (!currentChat) return;
+    if (!currentChat.messages || !Array.isArray(currentChat.messages)) currentChat.messages = [];
+    if (!currentChat.messages.length || currentChat.messages[0].role !== 'system') {
+      currentChat.messages.unshift(getSystemPrompt('', isInternetEnabled));
+    }
+    if (currentChat.messages.length === 1) {
+      currentChat.title = text.substring(0, 25) + (text.length > 25 ? '...' : '');
+      renderChatList();
+    }
+
+    isGenerating = true;
+    sendBtn.disabled = true;
+    appendMessage(text, "user");
+    input.value = "";
+    currentChat.messages.push({ role: "user", content: text });
+    saveData();
+
+    const content = showImageGenerationCard();
+    const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${Date.now()}`;
+
+    const ok = await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = imgUrl;
+    });
+
+    content.innerHTML = '';
+    if (ok) {
+      const img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = imgPrompt;
+      img.style.maxWidth = '100%';
+      img.style.borderRadius = '14px';
+      img.style.display = 'block';
+      content.appendChild(img);
+
+      const reply = `Готово: ${imgPrompt}`;
+      currentChat.messages.push({ role: "assistant", content: reply + `\n\n![${imgPrompt}](${imgUrl})` });
+      saveData();
+
+      const st2 = getTokenState();
+      st2.remaining = Math.max(0, st2.remaining - IMAGE_COST);
+      st2.dailyUsed += IMAGE_COST;
+      saveTokenState(st2);
+    } else {
+      const err = "Не удалось создать изображение. Попробуйте ещё раз.";
+      currentChat.messages.push({ role: "assistant", content: err });
+      content.textContent = err;
+      saveData();
+    }
+
+    isGenerating = false;
+    sendBtn.disabled = false;
+    input.focus();
+    return;
+  }
+
+  const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
+  if (!currentChat) return;
+  if (!currentChat.messages || !Array.isArray(currentChat.messages)) currentChat.messages = [];
+  if (!currentChat.messages.length || currentChat.messages[0].role !== 'system') {
+    currentChat.messages.unshift(getSystemPrompt('', isInternetEnabled));
+  } else {
+    currentChat.messages[0] = getSystemPrompt('', isInternetEnabled);
+  }
+  if (currentChat.messages.length === 1) {
+    currentChat.title = text.substring(0, 25) + (text.length > 25 ? '...' : '');
+    renderChatList();
+  }
+
+  isGenerating = true;
+  sendBtn.disabled = true;
+  appendMessage(text, "user");
+  input.value = "";
+  currentChat.messages.push({ role: "user", content: text });
+  saveData();
+
+  removeTypingIndicators();
+  appendMessage("", "ai", true);
+
+  let thinkTimer = null;
+  if (isReasoningEnabled || currentModel === 'clever') {
+    let cnt = 1;
+    thinkTimer = setInterval(() => {
+      const el = document.getElementById("think-text");
+      if (el) { cnt++; el.textContent = `Размышляет ${cnt}...`; }
+    }, 1000);
+  }
+
+  const start = Date.now();
+  let aiText = null;
+  try {
+    let webContext = '';
+    if (isInternetEnabled) {
+      const el = document.getElementById("think-text");
+      if (el) el.textContent = 'Ищет в интернете...';
+      webContext = await searchInternet(text);
+      if (el) el.textContent = 'Думает...';
+    }
+    const custom = (localStorage.getItem('mazur_custom_prompt') || '').trim();
+    const apiMessages = currentChat.messages.map((m, idx) => {
+      if (idx === 0 && m.role === 'system') return getSystemPrompt(webContext, isInternetEnabled);
+      return { role: m.role, content: m.content };
+    });
+    if (apiMessages.length) {
+      const li = apiMessages.length - 1;
+      if (apiMessages[li].role === 'user') {
+        const rem = [];
+        if (custom) rem.push(`Характер: ${custom}`);
+        if (/семпай/i.test(custom)) rem.push("Называй пользователя 'Семпай'.");
+        rem.push("Ты MazurAI, создан Владимиром Мазуром в 2026.");
+        rem.push(currentLang === 'en' ? "Reply ONLY in English." : "Отвечай ТОЛЬКО на русском.");
+        rem.push("Отвечай коротко (1-3 предложения), без воды.");
+        if (isInternetEnabled && webContext) rem.push("Используй данные из интернета.");
+        apiMessages[li] = { role: 'user', content: `[Напоминание: ${rem.join(' ')}]\n\n${apiMessages[li].content}` };
+      }
+    }
+    aiText = await raceAI(apiMessages, currentModel);
+  } catch (e) {}
+
+  if (thinkTimer) clearInterval(thinkTimer);
+  removeTypingIndicators();
+
+  if (aiText && aiText.trim()) {
+    const thinkTime = Math.round((Date.now() - start) / 1000);
+    aiText = sanitizeBrand(aiText);
+    const clean = aiText.replace(/\*/g, '').replace(/#/g, '').replace(/\|/g, ' ');
+    currentChat.messages.push({ role: "assistant", content: clean, thinkTime: (isReasoningEnabled || currentModel === 'clever') ? thinkTime : null });
+    appendMessage(clean, "ai", false, (isReasoningEnabled || currentModel === 'clever') ? thinkTime : null);
+    saveData();
+
+    let spent = countTokens(text) + countTokens(clean);
+    if (currentModel === 'clever') spent = Math.ceil(spent * 1.5);
+    const st2 = getTokenState();
+    st2.remaining = Math.max(0, st2.remaining - spent);
+    st2.dailyUsed += spent;
+    saveTokenState(st2);
+  } else {
+    const err = "Не удалось получить ответ. Попробуйте ещё раз чуть позже.";
+    currentChat.messages.push({ role: "assistant", content: err });
+    appendMessage(err, "ai");
+    saveData();
+  }
+
+  isGenerating = false;
+  sendBtn.disabled = false;
+  input.disabled = false;
+  input.focus();
+});
+
+if (currentUser && currentUser.name) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  document.getElementById('display-username').innerText = currentUser.name;
+  document.getElementById('user-avatar-letter').innerText = currentUser.name.charAt(0).toUpperCase();
+  allChats = normalizeChats(safeParse('mazur_chats_' + currentUser.name, []));
+  initApp();
+} else {
+  document.getElementById('login-screen').style.display = 'flex';
+}
+</script>
 </body>
 </html>
