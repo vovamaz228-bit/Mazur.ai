@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vovamaz228-bit.github.io/Mazur.ai/sitemap.xml
