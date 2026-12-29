@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>MazurAi</title>
+<title>MazurAi — ИИ-помощник для чата и поиска</title>
+<meta name="description" content="MazurAi — бесплатный ИИ-помощник. Отвечает на вопросы, ищет информацию в интернете, помогает с текстом и кодом. Создан Владимиром Мазуром в 2026 году.">
+<meta name="keywords" content="MazurAi, ИИ помощник, нейросеть, чат с ИИ, поиск в интернете, Владимир Мазур">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://vovamaz228-bit.github.io/Mazur.ai/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MazurAi — ИИ-помощник">
+<meta property="og:description" content="Бесплатный ИИ-помощник. Отвечает на вопросы, ищет в интернете, помогает с текстом и кодом.">
+<meta property="og:url" content="https://vovamaz228-bit.github.io/Mazur.ai/">
+<meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/4712/4712035.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MazurAi — ИИ-помощник">
+<meta name="twitter:description" content="Бесплатный ИИ-помощник. Отвечает на вопросы, ищет в интернете, помогает с текстом и кодом.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#212121">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -134,12 +146,6 @@ header { padding: 10px 14px; display: flex; align-items: center; gap: 12px; z-in
 .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
 .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
 .think-text { font-size: 14px; color: var(--text-muted); font-style: italic; }
-
-.img-gen-card { display: flex; flex-direction: column; gap: 10px; }
-.img-gen-label { font-size: 14px; color: var(--text-muted); font-weight: 500; }
-.img-gen-canvas { width: 100%; max-width: 320px; aspect-ratio: 1; border-radius: 16px; background: var(--panel); display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; padding: 14px; align-items: center; justify-items: center; }
-.img-gen-canvas span { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); opacity: 0.2; animation: pulse 1.6s infinite ease-in-out; }
-@keyframes pulse { 0%, 100% { opacity: 0.15; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.2); } }
 
 .input-container { padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px; max-width: 800px; margin: 0 auto; width: 100%; flex-shrink: 0; }
 form.chat-form { display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 28px; padding: 6px 10px; box-shadow: var(--shadow); }
@@ -472,11 +478,9 @@ let allChats = [];
 let currentChatId = null;
 let currentLang = localStorage.getItem('mazur_lang') || 'ru';
 
-/* Токены */
 const WEEKLY_TOKENS = 30000;
 const DAILY_CAP = 8000;
 const TOKENS_PER_CHAR = 0.25;
-const IMAGE_COST = 1000;
 
 function getTokensKey() { return 'mazur_tokens_' + (currentUser ? currentUser.name : 'guest'); }
 function getWeekStart() {
@@ -1159,50 +1163,6 @@ async function raceAI(messages, modelChoice) {
   return null;
 }
 
-/* Генерация картинок — расширенное распознавание */
-function tryImageGenerationIntent(text) {
-  const t = text.toLowerCase();
-  const hasImageWord = /(картинк|изображени|рисунок|фото|арт|picture|image|draw|generate)/i.test(t);
-  const hasAction = /(нарисуй|сгенерируй|создай|покажи|сделай|draw|generate|create|show)/i.test(t);
-  if (!hasImageWord && !hasAction) return null;
-  if (!hasImageWord) return null;
-
-  // Извлекаем промпт: всё после ключевого слова
-  const cleaned = text
-    .replace(/^\s*(?:ты\s+)?(?:сделай|нарисуй|сгенерируй|создай|покажи|draw|generate|create|show)(?:\s+мне)?\s*/i, '')
-    .replace(/^(?:картинку|изображение|рисунок|фото|арт|picture|image)\s*/i, '')
-    .trim();
-  return cleaned || text;
-}
-
-function showImageGenerationCard() {
-  const wrapper = document.createElement("div");
-  wrapper.className = "msg-wrapper ai";
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = "🐋";
-  const content = document.createElement("div");
-  content.className = "msg-content";
-  content.innerHTML = `
-    <div class="img-gen-card">
-      <div class="img-gen-label">Создание изображения</div>
-      <div class="img-gen-canvas" id="img-gen-canvas"></div>
-    </div>
-  `;
-  wrapper.appendChild(avatar);
-  wrapper.appendChild(content);
-  messagesDiv.appendChild(wrapper);
-  messagesDiv.scrollTop = messagesDiv.scrollHeight;
-
-  const canvas = content.querySelector('#img-gen-canvas');
-  for (let i = 0; i < 14 * 14; i++) {
-    const s = document.createElement('span');
-    s.style.animationDelay = (Math.random() * 1.5) + 's';
-    canvas.appendChild(s);
-  }
-  return content;
-}
-
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (isGenerating) return;
@@ -1216,76 +1176,6 @@ form.addEventListener("submit", async (event) => {
   }
   if (st.dailyUsed >= DAILY_CAP) {
     alert(`Дневной лимит (${DAILY_CAP} токенов) достигнут. Попробуйте завтра.`);
-    return;
-  }
-
-  const imgPrompt = tryImageGenerationIntent(text);
-  if (imgPrompt) {
-    if (st.remaining < IMAGE_COST) {
-      alert(`Недостаточно токенов для генерации изображения (нужно ${IMAGE_COST}).`);
-      return;
-    }
-    if (st.dailyUsed + IMAGE_COST > DAILY_CAP) {
-      alert(`Дневной лимит не позволяет сгенерировать картинку (нужно ${IMAGE_COST} токенов).`);
-      return;
-    }
-
-    const currentChat = allChats.find(c => String(c.id) === String(currentChatId));
-    if (!currentChat) return;
-    if (!currentChat.messages || !Array.isArray(currentChat.messages)) currentChat.messages = [];
-    if (!currentChat.messages.length || currentChat.messages[0].role !== 'system') {
-      currentChat.messages.unshift(getSystemPrompt('', isInternetEnabled));
-    }
-    if (currentChat.messages.length === 1) {
-      currentChat.title = text.substring(0, 25) + (text.length > 25 ? '...' : '');
-      renderChatList();
-    }
-
-    isGenerating = true;
-    sendBtn.disabled = true;
-    appendMessage(text, "user");
-    input.value = "";
-    currentChat.messages.push({ role: "user", content: text });
-    saveData();
-
-    const content = showImageGenerationCard();
-    const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(imgPrompt)}?width=768&height=768&nologo=true&seed=${Date.now()}`;
-
-    const ok = await new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(true);
-      img.onerror = () => resolve(false);
-      img.src = imgUrl;
-    });
-
-    content.innerHTML = '';
-    if (ok) {
-      const img = document.createElement('img');
-      img.src = imgUrl;
-      img.alt = imgPrompt;
-      img.style.maxWidth = '100%';
-      img.style.borderRadius = '14px';
-      img.style.display = 'block';
-      content.appendChild(img);
-
-      const reply = `Готово: ${imgPrompt}`;
-      currentChat.messages.push({ role: "assistant", content: reply + `\n\n![${imgPrompt}](${imgUrl})` });
-      saveData();
-
-      const st2 = getTokenState();
-      st2.remaining = Math.max(0, st2.remaining - IMAGE_COST);
-      st2.dailyUsed += IMAGE_COST;
-      saveTokenState(st2);
-    } else {
-      const err = "Не удалось создать изображение. Попробуйте ещё раз.";
-      currentChat.messages.push({ role: "assistant", content: err });
-      content.textContent = err;
-      saveData();
-    }
-
-    isGenerating = false;
-    sendBtn.disabled = false;
-    input.focus();
     return;
   }
 
